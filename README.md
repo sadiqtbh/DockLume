@@ -54,7 +54,6 @@ DockLume puts a magnifying dock at the bottom of your screen and a Dynamic Islan
 | [Docklume_1.1.3_x64-setup.exe](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.3/Docklume_1.1.3_x64-setup.exe) | Installer | 3.0 MB | Recommended for most PCs |
 | [Docklume_1.1.3_x64.msi](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.3/Docklume_1.1.3_x64.msi) | MSI | 4.5 MB | For managed installs |
 | [Docklume_1.1.3_x64-portable.exe](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.3/Docklume_1.1.3_x64-portable.exe) | Portable | 11.0 MB | Runs without installing |
-| [DockLume_1.1.3.0_x64.msix](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.3/DockLume_1.1.3.0_x64.msix) | MSIX | 4.5 MB | Unsigned Store package; most people should use the Microsoft Store |
 
 The installer, MSI and portable files are not code-signed, so Windows SmartScreen may warn you the first time. Check your download against `SHA256SUMS.txt` in the [release](https://github.com/sadiqtbh/DockLume/releases/tag/v1.1.3).
 
