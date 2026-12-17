@@ -12,8 +12,8 @@
 [![License](https://img.shields.io/badge/License-GPL--3.0-f59e0b?style=for-the-badge)](LICENSE)
 
 [**Microsoft Store**](https://apps.microsoft.com/detail/9MXSLBM2XVFP) &nbsp;•&nbsp;
-[**Download installer**](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.4/Docklume_1.1.4_x64-setup.exe) &nbsp;•&nbsp;
-[**Portable**](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.4/Docklume_1.1.4_x64-portable.exe) &nbsp;•&nbsp;
+[**Download installer**](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.5/Docklume_1.1.5_x64-setup.exe) &nbsp;•&nbsp;
+[**Portable**](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.5/Docklume_1.1.5_x64-portable.exe) &nbsp;•&nbsp;
 [**Website**](https://docklume.click/)
 
 </div>
@@ -52,20 +52,17 @@ DockLume puts a magnifying dock at the bottom of your screen and a Dynamic Islan
 
 | Package | Type | Size | Description |
 | --- | --- | --- | --- |
-| [Docklume_1.1.4_x64-setup.exe](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.4/Docklume_1.1.4_x64-setup.exe) | Installer | 3.1 MB | Recommended for most PCs |
-| [Docklume_1.1.4_x64.msi](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.4/Docklume_1.1.4_x64.msi) | MSI | 4.5 MB | For managed installs |
-| [Docklume_1.1.4_x64-portable.exe](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.4/Docklume_1.1.4_x64-portable.exe) | Portable | 11.0 MB | Runs without installing |
+| [Docklume_1.1.5_x64-setup.exe](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.5/Docklume_1.1.5_x64-setup.exe) | Installer | 3.1 MB | Recommended for most PCs |
+| [Docklume_1.1.5_x64.msi](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.5/Docklume_1.1.5_x64.msi) | MSI | 4.5 MB | For managed installs |
+| [Docklume_1.1.5_x64-portable.exe](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.5/Docklume_1.1.5_x64-portable.exe) | Portable | 11.0 MB | Runs without installing |
 
-The installer, MSI and portable files are not code-signed, so Windows SmartScreen may warn you the first time. Check your download against `SHA256SUMS.txt` in the [release](https://github.com/sadiqtbh/DockLume/releases/tag/v1.1.4).
+The installer, MSI and portable files are not code-signed, so Windows SmartScreen may warn you the first time. Check your download against `SHA256SUMS.txt` in the [release](https://github.com/sadiqtbh/DockLume/releases/tag/v1.1.5).
 
-## What's new in 1.1.4
+## What's new in 1.1.5
 
-- Six new clock styles for the Dynamic Island
-- Eight new lyric styles
-- Option to hide the time while music plays, with the next lyric line under the current one
-- Lyrics stay closer to the music
-- Side Dock works with the Windows taskbar
-- Fixed custom icons slipping under the Windows taskbar
+- Custom icons on the Windows taskbar: the old icon no longer flashes when you drag the mouse or move an icon
+- Custom icons also work for apps such as Brave
+- The taskbar icon effect restarts by itself if it stops
 
 ## Official links
 
