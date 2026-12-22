@@ -38,55 +38,6 @@ DockLume puts a magnifying dock at the bottom of your screen and a Dynamic Islan
 - **Screen brightness** slider with Night, Indoor, Day and Max presets
 - **Windows taskbar mode** with your custom icons and magnify on hover
 
-## Screenshots
-
-![Live lyrics](assets/screenshots/02-live-lyrics.png)
-![14 lyric styles](assets/screenshots/03-lyric-styles.png)
-![Clock styles](assets/screenshots/04-clock-styles.png)
-![Brightness](assets/screenshots/05-brightness.png)
-![Music player](assets/screenshots/06-music-player.png)
-![Settings](assets/screenshots/07-settings.png)
-![Themes](assets/screenshots/08-themes.png)
-
-## Downloads
-
-| Package | Type | Size | Description |
-| --- | --- | --- | --- |
-| [Docklume_1.1.6_x64-setup.exe](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.6/Docklume_1.1.6_x64-setup.exe) | Installer | 3.1 MB | Recommended for most PCs |
-| [Docklume_1.1.6_x64.msi](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.6/Docklume_1.1.6_x64.msi) | MSI | 4.5 MB | For managed installs |
-| [Docklume_1.1.6_x64-portable.exe](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.6/Docklume_1.1.6_x64-portable.exe) | Portable | 11.0 MB | Runs without installing |
-
-The installer, MSI and portable files are not code-signed, so Windows SmartScreen may warn you the first time. Check your download against `SHA256SUMS.txt` in the [release](https://github.com/sadiqtbh/DockLume/releases/tag/v1.1.6).
-
-## What's new in 1.1.6
-
-- New Smoothness slider for the Windows taskbar icon animation
-- Icons now grow less by default (140%) and move more gently
-- New taskbar size option: Small, Medium or Large, with an Apply now button
-
-## Official links
-
-- Website: [docklume.click](https://docklume.click/)
-- Privacy policy: [docklume.click/privacy](https://docklume.click/privacy/)
-- Microsoft Store: [DockLume](https://apps.microsoft.com/detail/9MXSLBM2XVFP)
-- Support: [hello@docklume.click](mailto:hello@docklume.click)
-- Developer: [Yeasin Arafat Sadiq](https://www.sadiqtbh.dev) ([@sadiqtbh](https://github.com/sadiqtbh))
-
-## License
-
-DockLume is distributed under [GPL-3.0](LICENSE). This repository holds releases and documentation; to get the source code for a release, email [hello@docklume.click](mailto:hello@docklume.click). Third-party credits are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
-
-<div align="center">
-
-</div>
-
----
-## 👨‍💻 Developer & Attribution
-
-Developed by **Yeasin Arafat Sadiq**  
-🌐 **Official Website**: [https://docklume.click](https://docklume.click)  
-👨‍💻 **Developer Portfolio**: [https://www.sadiqtbh.dev](https://www.sadiqtbh.dev)  
-🐙 **GitHub Profile**: [@sadiqtbh](https://github.com/sadiqtbh)
 ## Features
 
 ### 1. A magnifying dock that feels alive
@@ -159,3 +110,52 @@ A 3 MB installer using about 15–35 MB of RAM with the dock and island running.
 
 ![Settings](assets/screenshots/07-settings.png)
 
+## Screenshots
+
+![Live lyrics](assets/screenshots/02-live-lyrics.png)
+![14 lyric styles](assets/screenshots/03-lyric-styles.png)
+![Clock styles](assets/screenshots/04-clock-styles.png)
+![Brightness](assets/screenshots/05-brightness.png)
+![Music player](assets/screenshots/06-music-player.png)
+![Settings](assets/screenshots/07-settings.png)
+![Themes](assets/screenshots/08-themes.png)
+
+## Downloads
+
+| Package | Type | Size | Description |
+| --- | --- | --- | --- |
+| [Docklume_1.1.6_x64-setup.exe](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.6/Docklume_1.1.6_x64-setup.exe) | Installer | 3.1 MB | Recommended for most PCs |
+| [Docklume_1.1.6_x64.msi](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.6/Docklume_1.1.6_x64.msi) | MSI | 4.5 MB | For managed installs |
+| [Docklume_1.1.6_x64-portable.exe](https://github.com/sadiqtbh/DockLume/releases/download/v1.1.6/Docklume_1.1.6_x64-portable.exe) | Portable | 11.0 MB | Runs without installing |
+
+The installer, MSI and portable files are not code-signed, so Windows SmartScreen may warn you the first time. Check your download against `SHA256SUMS.txt` in the [release](https://github.com/sadiqtbh/DockLume/releases/tag/v1.1.6).
+
+## What's new in 1.1.6
+
+- New Smoothness slider for the Windows taskbar icon animation
+- Icons now grow less by default (140%) and move more gently
+- New taskbar size option: Small, Medium or Large, with an Apply now button
+
+## Official links
+
+- Website: [docklume.click](https://docklume.click/)
+- Privacy policy: [docklume.click/privacy](https://docklume.click/privacy/)
+- Microsoft Store: [DockLume](https://apps.microsoft.com/detail/9MXSLBM2XVFP)
+- Support: [hello@docklume.click](mailto:hello@docklume.click)
+- Developer: [Yeasin Arafat Sadiq](https://www.sadiqtbh.dev) ([@sadiqtbh](https://github.com/sadiqtbh))
+
+## License
+
+DockLume is distributed under [GPL-3.0](LICENSE). This repository holds releases and documentation; to get the source code for a release, email [hello@docklume.click](mailto:hello@docklume.click). Third-party credits are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+
+<div align="center">
+
+</div>
+
+---
+## 👨‍💻 Developer & Attribution
+
+Developed by **Yeasin Arafat Sadiq**  
+🌐 **Official Website**: [https://docklume.click](https://docklume.click)  
+👨‍💻 **Developer Portfolio**: [https://www.sadiqtbh.dev](https://www.sadiqtbh.dev)  
+🐙 **GitHub Profile**: [@sadiqtbh](https://github.com/sadiqtbh)
