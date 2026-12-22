@@ -77,5 +77,13 @@ The installer, MSI and portable files are not code-signed, so Windows SmartScree
 DockLume is distributed under [GPL-3.0](LICENSE). This repository holds releases and documentation; to get the source code for a release, email [hello@docklume.click](mailto:hello@docklume.click). Third-party credits are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 
 <div align="center">
-<sub>© 2026 Yeasin Arafat Sadiq</sub>
+
 </div>
+
+---
+## 👨‍💻 Developer & Attribution
+
+Developed by **Yeasin Arafat Sadiq**  
+🌐 **Official Website**: [https://docklume.click](https://docklume.click)  
+👨‍💻 **Developer Portfolio**: [https://www.sadiqtbh.dev](https://www.sadiqtbh.dev)  
+🐙 **GitHub Profile**: [@sadiqtbh](https://github.com/sadiqtbh)
