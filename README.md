@@ -87,3 +87,75 @@ Developed by **Yeasin Arafat Sadiq**
 🌐 **Official Website**: [https://docklume.click](https://docklume.click)  
 👨‍💻 **Developer Portfolio**: [https://www.sadiqtbh.dev](https://www.sadiqtbh.dev)  
 🐙 **GitHub Profile**: [@sadiqtbh](https://github.com/sadiqtbh)
+## Features
+
+### 1. A magnifying dock that feels alive
+
+Icons magnify smoothly under the pointer and settle back as it moves on, with a name tooltip for each app. Launch a pinned app straight from the dock — its icon bounces while the app starts and a dot, bar or line (in any colour you like) marks it as running. Prefer a calmer desktop? Reduce motion keeps icons still while tooltips still show.
+
+![DockLume dock and Dynamic Island](assets/screenshots/01-dock-and-dynamic-island.png)
+
+### 2. Live window previews and a window picker
+
+Hover an app to see a live preview of each of its open windows. When an app has several windows open, one click lays them out side by side so you can pick the right one — and minimized windows can get their own live thumbnails in a separate section of the dock, ready to restore.
+
+### 3. Pin, rearrange and drag-and-drop
+
+Drag a shortcut between two icons to pin it exactly where you let go, drag any pinned icon to a new spot while the others slide aside, or drop a file from File Explorer onto an app to open it there. Right-click any app for its windows, pinning, Side Dock and administrator options, plus End task for an app that has stopped responding. Recent apps can stay one click away at the end of the dock.
+
+### 4. Your dock, your edge — auto-hide, floating or full bar
+
+Place the dock at the bottom, top, left or right edge of the screen, as a compact floating dock or a full-width bar. Choose icon size and magnification, add a Start button to open the Start menu without the taskbar, and turn on auto-hide so the dock tucks away for the full screen and slides back when the pointer reaches the edge.
+
+### 5. Side Dock — room for more, on the side
+
+An optional second dock on the screen edge holds extra apps with the same magnification and tooltips. It shows on the desktop and steps aside while you work, so it never takes space from your windows. Move apps between the main dock and Side Dock in one click, and give the Side Dock its own theme or let it follow the main dock.
+
+![Side Dock](https://docklume.click/assets/media/e01-sidedock-hover.webp)
+
+### 6. Dynamic Island for Windows
+
+A compact pill at the top of the screen shows the time and weather, then expands on hover — scroll to flip between its pages: clock, calendar, weather and a hardware monitor with live CPU, memory, graphics, disk and network activity. Media controls show artwork, a scrolling title, playback controls and a seek bar; volume changes, clipboard copies, battery and incoming notifications appear on the island so you never look away from your work. An optional performance pill adds a live frame-rate and resource readout. Place the island top-left, centre or right, at the size you like.
+
+![Dynamic Island calendar](https://docklume.click/assets/media/island-calendar.webp)
+
+### 7. Live lyrics in 14 styles
+
+Synced live lyrics for the song that is playing, in 14 styles to match your desktop — with Hindi songs shown in Hinglish so every line is easy to read and sing along to.
+
+![Live lyrics](assets/screenshots/02-live-lyrics.png)
+
+![14 lyric styles](assets/screenshots/03-lyric-styles.png)
+
+### 8. Brightness with one-tap presets
+
+A screen brightness slider with Night, Indoor, Day and Max presets — set the level for the room you are in with a single tap instead of digging through Windows settings.
+
+![Brightness](assets/screenshots/05-brightness.png)
+
+### 9. Tray panels built in — no taskbar needed
+
+Network, sound, Quick Settings and a notification centre open right above the dock, so the Windows taskbar can stay out of sight. Quick Settings covers Wi-Fi, Bluetooth, Focus and Night light plus brightness and volume; the notification centre groups recent messages by app and clears them all at once; hidden tray icons stay one click away, and new notifications light up the bell.
+
+![Tray network panel](https://docklume.click/assets/media/b02-tray-network.webp)
+
+### 10. Genie window animations
+
+Windows pour into their dock icon when minimized and flow back out when restored; apps launched from the dock stretch out of their icon as they open, and closing plays the same smooth genie effect. Prefer standard Windows animation? One switch turns it all off.
+
+### 11. 55 themes, custom style and custom icons
+
+Pick any of 55 ready-made dock themes in a single click — from frosted glass to bold bars — then fine-tune colour, opacity, corner roundness, border and shadow to make a look that is all yours. Swap any app icon for your own image, or reset it to the original at any time. Theme changes apply instantly, so you can compare looks right away.
+
+![Themes](assets/screenshots/08-themes.png)
+
+### 12. Windows taskbar mode
+
+Keep the Windows taskbar and give it DockLume's custom icons and magnify-on-hover animation instead — with a Smoothness slider, gentler 140% default icon growth, and a Small, Medium or Large taskbar size option with an Apply now button.
+
+### 13. Small, light and private
+
+A 3 MB installer using about 15–35 MB of RAM with the dock and island running. No ads, no accounts, no telemetry — your settings stay on your PC. Free and open source under GPL-3.0, and easy to leave: quit from the dock's menu and your normal taskbar comes straight back. Use the dock and island together, only one of them, or taskbar mode — your desktop, your choice.
+
+![Settings](assets/screenshots/07-settings.png)
+
