@@ -1,0 +1,43 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/dock", "apps/settings/src-tauri", "spikes"]
+
+[workspace.package]
+version = "1.1.7"
+edition = "2024"
+license = "GPL-3.0-only"
+authors = ["Yeasin Arafat Sadiq <hello@docklume.click>"]
+
+[workspace.dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+windows = "0.62"
+windows-core = "0.62"
+windows-numerics = "0.3"
+docklume-config = { path = "crates/docklume-config" }
+docklume-core = { path = "crates/docklume-core" }
+docklume-imaging = { path = "crates/docklume-imaging" }
+docklume-shell = { path = "crates/docklume-shell" }
+
+[workspace.lints.clippy]
+perf = { level = "deny", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+debug = false
+# Un fallo cierra el proceso sin más: el guardián devuelve la barra de tareas.
+panic = "abort"
+
+# Smaller Store package: libraries and the Settings app are built for size;
+# the dock and the island (workspace code) stay optimised for speed.
+[profile.release.package."*"]
+opt-level = "s"
+
+[profile.release.package.docklume-settings]
+opt-level = "s"
+

@@ -12,6 +12,21 @@ A smooth, magnifying dock with a Dynamic Island, a Side Dock and built-in tray p
 ![Platform](https://img.shields.io/badge/Windows%2011-x64-0f1b3d?style=flat-square)
 ![Price](https://img.shields.io/badge/price-free-0f1b3d?style=flat-square)
 ![License](https://img.shields.io/badge/license-GPL--3.0-6b7280?style=flat-square)
+![winget](https://img.shields.io/badge/winget-9MXSLBM2XVFP-0078D4?style=flat-square&logo=windows&logoColor=white)
+
+<a href="https://apps.microsoft.com/detail/9MXSLBM2XVFP">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/en-us%20dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://get.microsoft.com/images/en-us%20light.svg">
+    <img src="https://get.microsoft.com/images/en-us%20light.svg" width="161" height="44" alt="Get it from Microsoft">
+  </picture>
+</a>
+
+Install with winget:
+
+```powershell
+winget install 9MXSLBM2XVFP
+```
 
 [**Website**](https://docklume.click/) · [**Microsoft Store**](https://apps.microsoft.com/detail/9MXSLBM2XVFP) · [**Features**](https://docklume.click/features/) · [**Press kit**](https://docklume.click/presskit/) · [**Contact**](mailto:hello@docklume.click)
 
@@ -96,7 +111,9 @@ Use `scripts/build-msix.ps1` to prepare a package from the portable payload. Sig
 
 ## Source Code
 
-DockLume's source code is not publicly available in this repository. If you'd like access to the source code, please email [hello@docklume.click](mailto:hello@docklume.click) and Yeasin will be happy to share it with you privately.
+DockLume is open source. The complete source code is available in this repository under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only, with the original MIT notices retained). You are welcome to read it, build it, and modify it under the terms of that license.
+
+Contributions, bug reports and feature ideas are welcome: open an [issue](https://github.com/sadiqtbh/DockLume/issues) or a pull request, or email [hello@docklume.click](mailto:hello@docklume.click).
 
 ## Build
 

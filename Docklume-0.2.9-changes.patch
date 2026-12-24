@@ -1,0 +1,2138 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 1475a44..298a0a6 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -8,6 +8,38 @@ copia la sección de la versión que se publica a las notas de la versión.
+ 
+ ## [Unreleased]
+ 
++## [0.2.9]
++
++### Fixed
++- Dropping files on a dock app now works for Microsoft Store apps and for minimized-window thumbnails too, whether or not the app is open. Store apps are activated for the files the way Explorer's "Open with" does. Paths that end in a backslash (a whole drive) no longer swallow the files after them, and text or links dragged from a browser are no longer handed to an app as if they were files.
++- The collapsed Dynamic Island stays readable at small sizes: below about 12 px on screen, the clock and weather grow back (up to 40 %), turn bold and are drawn fully opaque; the pill widens to fit.
++- Files dropped on a folder are copied, not moved, when they come from a different network share.
++- Installing a new version over an old one with the installer keeps "Open Docklume at login" and the Start menu pin. Your settings, pinned apps and custom icons were already kept.
++
++### Notifications
++- Real-time: Docklume watches Windows' notification database and reads the list the moment it changes, so new notifications reach the island and the bell list right away, and a notification dismissed in Windows disappears from Docklume at once (the 1.5 s check stays as a safety net).
++- New option, Settings › Dynamic Island › Notifications › "Hide Windows pop-ups" (off by default): while the island shows notifications, Windows' own pop-up banners are turned off per app, so each notification appears once, the Docklume way. They still collect in Windows' notification center. Windows security and system alerts are never hidden. Every app's previous setting is saved and put back when the option is turned off, when Docklume quits, and by the watchdog if Docklume stops unexpectedly.
++
++### Look and feel
++- Notification banners on the Dynamic Island are smaller and calmer, closer to macOS: a 300 × 48 pill with the app icon, its name and one line, without the red badge (was 360 × 58).
++- Volume changes show a macOS-style HUD on the island: a speaker that follows the level (muted, low, medium, high) and a thin bar that fills smoothly, without the device name or number.
++- Custom app icons are drawn as big as the apps' own icons: empty space around the artwork (about 10 % on each side in macOS-style icons) is trimmed and the artwork is centred with a small, fixed margin.
++- New Settings › Dock › "Animation speed" (Slower – Faster, 100 = the macOS feel) for magnification, hiding and the window animation.
++
++### Stability
++- The Dynamic Island restarts by itself if it stops unexpectedly (up to 5 times in 10 minutes).
++
++### Security
++- Clipboard notices skip anything marked private by password managers (ExcludeClipboardContentFromMonitorProcessing, Clipboard Viewer Ignore, CanIncludeInClipboardHistory = 0), so a copied password is never shown on screen.
++- The Dynamic Island accepts notification banners only from the dock that started it, so another program cannot post fake ones.
++- The weather request has timeouts and a 1 MB size limit, so a stalled server can no longer hang the weather thread.
++
++### Changed
++- Settings › Dock starts with Quick setup: Balanced, Compact, Minimal and Large & clear presets, each with a small preview and an Undo. Rarely needed options fold under "More options"; search still finds them. Clearer hints for auto-hide, the window animation, minimized windows and the island size.
++- The contact address everywhere (About, installer, package) is hello@docklume.click. Version 0.2.9 (Store package 0.2.9.0).
++
++### Earlier unreleased changes (shipped in Store package 0.2.8.0)
++
+ ### Added
+ - A short, soft glow (two gentle pulses, about 1.4 s) around the Dynamic Island when a notification arrives (Settings → Notifications → Glow on the Dynamic Island; on by default).
+ - The dock's notification bell glows briefly when a notification arrives (Glow notification bell; on by default). Bursts glow once per app every 10 seconds, and nothing glows during Do not disturb, Focus or full-screen apps.
+diff --git a/Cargo.lock b/Cargo.lock
+index f7eb634..16d5136 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -789,7 +789,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "docklume"
+-version = "0.2.7"
++version = "0.2.9"
+ dependencies = [
+  "anyhow",
+  "docklume-config",
+@@ -807,7 +807,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "docklume-config"
+-version = "0.2.7"
++version = "0.2.9"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -816,11 +816,11 @@ dependencies = [
+ 
+ [[package]]
+ name = "docklume-core"
+-version = "0.2.7"
++version = "0.2.9"
+ 
+ [[package]]
+ name = "docklume-imaging"
+-version = "0.2.7"
++version = "0.2.9"
+ dependencies = [
+  "png",
+  "thiserror 2.0.21",
+@@ -828,7 +828,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "docklume-settings"
+-version = "0.2.7"
++version = "0.2.9"
+ dependencies = [
+  "docklume-config",
+  "docklume-imaging",
+@@ -843,7 +843,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "docklume-shell"
+-version = "0.2.7"
++version = "0.2.9"
+ dependencies = [
+  "docklume-imaging",
+  "thiserror 2.0.21",
+diff --git a/Cargo.toml b/Cargo.toml
+index 167f2c5..3cfceeb 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -3,10 +3,10 @@ resolver = "3"
+ members = ["crates/*", "apps/dock", "apps/settings/src-tauri", "spikes"]
+ 
+ [workspace.package]
+-version = "0.2.7"
++version = "0.2.9"
+ edition = "2024"
+ license = "GPL-3.0-only"
+-authors = ["Yeasin Arafat Sadiq <mail@sadiqtbh.com>"]
++authors = ["Yeasin Arafat Sadiq <hello@docklume.click>"]
+ 
+ [workspace.dependencies]
+ anyhow = "1"
+diff --git a/README.md b/README.md
+index 47edf07..54c284e 100644
+--- a/README.md
++++ b/README.md
+@@ -3,7 +3,7 @@
+ A little elegance for your Windows desktop.
+ 
+ Developed by Yeasin Arafat Sadiq
+-Website: https://www.docklume.click · Email: mail@sadiqtbh.com
++Website: https://www.docklume.click · Email: hello@docklume.click
+ Version 0.2.7 · Windows 11 x64 · development build
+ 
+ ## Start
+diff --git a/apps/dock/src/app.rs b/apps/dock/src/app.rs
+index 6d48ff9..fe8f80a 100644
+--- a/apps/dock/src/app.rs
++++ b/apps/dock/src/app.rs
+@@ -221,6 +221,13 @@ const SIDE_DELAY_MS: u32 = 120;
+ const CMD_MOVE_DOCK: u32 = 13;
+ /// Auto-hide slide speed (about 250 ms).
+ const SLIDE_OMEGA: f32 = 24.0;
++/// Settings › Dock › "Animation speed", in percent (100 = the macOS feel).
++static ANIMATION_SPEED: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(100);
++
++/// How much faster (> 1) or slower (< 1) than normal the animations run.
++pub(crate) fn animation_speed() -> f32 {
++    ANIMATION_SPEED.load(Ordering::Relaxed).clamp(50, 200) as f32 / 100.0
++}
+ /// Screen-edge strip that reveals a hidden dock, in physical pixels.
+ const REVEAL_STRIP: i32 = 2;
+ /// An icon released this far above the magnified dock, in icon heights, leaves it.
+@@ -2063,8 +2070,21 @@ impl App {
+         let Some(id) = entry.id.clone() else {
+             return DropAction::Nothing;
+         };
++        // Text, links or images dragged from a browser carry no file paths:
++        // there is nothing to hand to an app, recycle or move.
++        if self.incoming.is_empty() {
++            return DropAction::Nothing;
++        }
+         match entry.role {
+-            Role::App if id.ends_with(".exe") => DropAction::OpenWith(id),
++            // Any app in the dock takes the files, whether it is open or not:
++            // classic programs (.exe) and Microsoft Store apps alike.
++            Role::App if launcher::accepts_files(&id) => DropAction::OpenWith(id),
++            // A minimized window's thumbnail opens the files with its app.
++            Role::Window => window_of(&id)
++                .and_then(|hwnd| self.windows.iter().find(|window| window.hwnd == hwnd))
++                .map(|window| window.app_id.clone())
++                .filter(|app| launcher::accepts_files(app))
++                .map_or(DropAction::Nothing, DropAction::OpenWith),
+             Role::Trash => DropAction::Recycle,
+             Role::Folder => DropAction::Transfer {
+                 copy: !self
+@@ -2073,7 +2093,7 @@ impl App {
+                     .all(|file| files::same_volume(file, &id)),
+                 folder: id,
+             },
+-            Role::App | Role::Start | Role::Window | Role::Tray => DropAction::Nothing,
++            Role::App | Role::Start | Role::Tray => DropAction::Nothing,
+         }
+     }
+ 
+@@ -3073,7 +3093,9 @@ impl App {
+             // SAFETY: Timer on our own window.
+             unsafe { SetTimer(Some(self.input), SYNC_TIMER, SYNC_DELAY_MS, None) };
+         }
+-        let dt = now.duration_since(self.last_frame).as_secs_f32();
++        ANIMATION_SPEED.store(self.config.animation_speed, Ordering::Relaxed);
++        // Springs advance faster or slower with the Animation speed setting.
++        let dt = now.duration_since(self.last_frame).as_secs_f32() * animation_speed();
+         if self.config.reduced_motion || !animations_enabled() {
+             self.amount = Spring::at(self.amount.target, HOVER_OMEGA);
+             self.slide = Spring::at(self.slide.target, SLIDE_OMEGA);
+@@ -3523,7 +3545,7 @@ fn app_recent(id: &str, windows: &[isize]) -> Vec<docklume_shell::tasks::Recent>
+     app_id.map_or_else(Vec::new, |app_id| docklume_shell::tasks::recent_documents(&app_id, MENU_RECENT))
+ }
+ 
+-fn main_window() -> HWND {
++pub(crate) fn main_window() -> HWND {
+     HWND(MAIN_WINDOW.load(Ordering::Relaxed) as *mut _)
+ }
+ 
+diff --git a/apps/dock/src/banners.rs b/apps/dock/src/banners.rs
+new file mode 100644
+index 0000000..a6fd6e6
+--- /dev/null
++++ b/apps/dock/src/banners.rs
+@@ -0,0 +1,272 @@
++//! Optional: turns off Windows' own notification pop-ups (banners) while
++//! Docklume shows notifications on the Dynamic Island, so each one appears
++//! once, the Docklume way. Notifications still go to Windows' notification
++//! center, which is where Docklume reads them from.
++//!
++//! It uses the same per-app switch as Settings › System › Notifications ›
++//! <app> › "Show notification banners": the `ShowBanner` value under
++//! `HKCU\…\Notifications\Settings\<app id>`. Every value is saved before it
++//! is changed, in `%APPDATA%\Docklume\windows-banners.json`, and put back
++//! when the option is turned off, when the dock quits, and by the watchdog
++//! if the dock stops unexpectedly. Windows' own alerts (security, system,
++//! updates) are never touched.
++
++use std::{
++    collections::BTreeMap,
++    fs,
++    path::PathBuf,
++    sync::{
++        Mutex,
++        atomic::{AtomicBool, Ordering},
++    },
++};
++
++use windows::{
++    Win32::{
++        Foundation::ERROR_SUCCESS,
++        System::Registry::{
++            HKEY, HKEY_CURRENT_USER, KEY_READ, KEY_SET_VALUE, REG_DWORD, REG_OPTION_NON_VOLATILE,
++            REG_VALUE_TYPE, RegCloseKey, RegCreateKeyExW, RegDeleteValueW, RegEnumKeyExW,
++            RegOpenKeyExW, RegQueryValueExW, RegSetValueExW,
++        },
++    },
++    core::{HSTRING, PWSTR, w},
++};
++
++const SETTINGS: &str = r"Software\Microsoft\Windows\CurrentVersion\Notifications\Settings";
++
++/// Apps whose pop-ups always stay Windows' own: security and system alerts
++/// must never depend on Docklume running.
++const PROTECTED_PREFIXES: &[&str] = &[
++    "windows.systemtoast.",
++    "microsoft.windows.sechealthui",
++    "microsoft.sechealthui",
++    "windows.defender",
++    "microsoft.windows.defender",
++    "microsoft.windows.shellexperiencehost",
++    "microsoft.windows.cortana",
++    "windows.immersivecontrolpanel",
++];
++
++/// Whether hiding is in effect right now.
++static ACTIVE: AtomicBool = AtomicBool::new(false);
++/// The saved values, keyed by app id: `None` means the value did not exist.
++static SAVED: Mutex<Option<BTreeMap<String, Option<u32>>>> = Mutex::new(None);
++
++fn backup_path() -> PathBuf {
++    docklume_config::default_path().with_file_name("windows-banners.json")
++}
++
++fn load_backup() -> BTreeMap<String, Option<u32>> {
++    fs::read_to_string(backup_path())
++        .ok()
++        .and_then(|text| serde_json::from_str(&text).ok())
++        .unwrap_or_default()
++}
++
++fn save_backup(saved: &BTreeMap<String, Option<u32>>) {
++    let path = backup_path();
++    if saved.is_empty() {
++        let _ = fs::remove_file(path);
++        return;
++    }
++    if let Ok(text) = serde_json::to_string_pretty(saved) {
++        let temp = path.with_extension("json.tmp");
++        if fs::write(&temp, text).is_ok() {
++            let _ = fs::rename(&temp, &path);
++        }
++    }
++}
++
++fn protected(app: &str) -> bool {
++    let lower = app.to_ascii_lowercase();
++    app.is_empty() || PROTECTED_PREFIXES.iter().any(|prefix| lower.starts_with(prefix))
++}
++
++fn key_path(app: &str) -> HSTRING {
++    HSTRING::from(format!("{SETTINGS}\\{app}"))
++}
++
++/// The current `ShowBanner` of `app`, `None` when it is not set (Windows
++/// then shows banners).
++fn read_banner(app: &str) -> Option<u32> {
++    // SAFETY: The key is opened for reading and closed before returning; the
++    // value is read into a local of the size passed.
++    unsafe {
++        let mut key = HKEY::default();
++        if RegOpenKeyExW(HKEY_CURRENT_USER, &key_path(app), None, KEY_READ, &mut key) != ERROR_SUCCESS {
++            return None;
++        }
++        let mut value = 0u32;
++        let mut kind = REG_VALUE_TYPE::default();
++        let mut size = size_of::<u32>() as u32;
++        let read = RegQueryValueExW(
++            key,
++            w!("ShowBanner"),
++            None,
++            Some(&mut kind),
++            Some((&raw mut value).cast()),
++            Some(&mut size),
++        );
++        let _ = RegCloseKey(key);
++        (read == ERROR_SUCCESS && kind == REG_DWORD && size == 4).then_some(value)
++    }
++}
++
++/// Sets (`Some`) or removes (`None`) the `ShowBanner` value of `app`.
++fn write_banner(app: &str, value: Option<u32>) -> bool {
++    // SAFETY: The key is created or opened for setting values and closed
++    // before returning; the data pointer covers the 4 bytes passed.
++    unsafe {
++        let mut key = HKEY::default();
++        if RegCreateKeyExW(
++            HKEY_CURRENT_USER,
++            &key_path(app),
++            None,
++            None,
++            REG_OPTION_NON_VOLATILE,
++            KEY_SET_VALUE,
++            None,
++            &mut key,
++            None,
++        ) != ERROR_SUCCESS
++        {
++            return false;
++        }
++        let done = match value {
++            Some(value) => {
++                RegSetValueExW(key, w!("ShowBanner"), None, REG_DWORD, Some(&value.to_le_bytes()))
++                    == ERROR_SUCCESS
++            }
++            None => {
++                let result = RegDeleteValueW(key, w!("ShowBanner"));
++                result == ERROR_SUCCESS || result.0 == 2 // ERROR_FILE_NOT_FOUND: already gone
++            }
++        };
++        let _ = RegCloseKey(key);
++        done
++    }
++}
++
++/// The apps Windows already keeps notification settings for.
++fn known_apps() -> Vec<String> {
++    let mut apps = Vec::new();
++    // SAFETY: The key is opened for reading and closed before returning; each
++    // name is read into a buffer of the length passed.
++    unsafe {
++        let mut key = HKEY::default();
++        if RegOpenKeyExW(HKEY_CURRENT_USER, &HSTRING::from(SETTINGS), None, KEY_READ, &mut key)
++            != ERROR_SUCCESS
++        {
++            return apps;
++        }
++        for index in 0u32.. {
++            let mut buffer = [0u16; 512];
++            let mut length = buffer.len() as u32;
++            if RegEnumKeyExW(key, index, Some(PWSTR(buffer.as_mut_ptr())), &mut length, None, None, None, None)
++                != ERROR_SUCCESS
++            {
++                break;
++            }
++            apps.push(String::from_utf16_lossy(&buffer[..length as usize]));
++            if index > 4096 {
++                break;
++            }
++        }
++        let _ = RegCloseKey(key);
++    }
++    apps
++}
++
++/// Turns Windows' banner off for `app`, remembering its setting first.
++fn hide_one(saved: &mut BTreeMap<String, Option<u32>>, app: &str) -> bool {
++    if protected(app) || saved.contains_key(app) {
++        return false;
++    }
++    let before = read_banner(app);
++    if before == Some(0) {
++        // The user already turned it off themselves: nothing to undo later.
++        return false;
++    }
++    saved.insert(app.to_owned(), before);
++    if write_banner(app, Some(0)) {
++        true
++    } else {
++        saved.remove(app);
++        false
++    }
++}
++
++/// Turns hiding on or off. On: every app Windows knows gets its banner turned
++/// off. Off: every saved setting is put back.
++pub fn set_enabled(enabled: bool) {
++    let Ok(mut guard) = SAVED.lock() else { return };
++    let saved = guard.get_or_insert_with(load_backup);
++    if enabled {
++        ACTIVE.store(true, Ordering::Relaxed);
++        let mut changed = false;
++        for app in known_apps() {
++            changed |= hide_one(saved, &app);
++        }
++        if changed {
++            save_backup(saved);
++        }
++    } else {
++        ACTIVE.store(false, Ordering::Relaxed);
++        restore_into(saved);
++    }
++}
++
++/// An app just sent a notification: from now on its banners are hidden too.
++pub fn seen_app(app: &str) {
++    if !ACTIVE.load(Ordering::Relaxed) {
++        return;
++    }
++    let Ok(mut guard) = SAVED.lock() else { return };
++    let saved = guard.get_or_insert_with(load_backup);
++    if hide_one(saved, app) {
++        save_backup(saved);
++    }
++}
++
++fn restore_into(saved: &mut BTreeMap<String, Option<u32>>) {
++    if saved.is_empty() {
++        return;
++    }
++    saved.retain(|app, before| {
++        // Only undo what Docklume did: if the user changed it since, keep theirs.
++        if read_banner(app) == Some(0) {
++            !write_banner(app, *before)
++        } else {
++            false
++        }
++    });
++    save_backup(saved);
++}
++
++/// Puts every saved banner setting back. Called when the dock quits, by the
++/// watchdog after the dock stopped, and by `docklume --restore`.
++pub fn restore_all() {
++    ACTIVE.store(false, Ordering::Relaxed);
++    match SAVED.lock() {
++        Ok(mut guard) => {
++            let saved = guard.get_or_insert_with(load_backup);
++            restore_into(saved);
++        }
++        Err(_) => restore_into(&mut load_backup()),
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::protected;
++
++    #[test]
++    fn windows_alerts_are_never_hidden() {
++        assert!(protected("Windows.SystemToast.SecurityAndMaintenance"));
++        assert!(protected("Microsoft.Windows.SecHealthUI_cw5n1h2txyewy!SecHealthUI"));
++        assert!(protected(""));
++        assert!(!protected("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"));
++        assert!(!protected("Microsoft.Office.OUTLOOK.EXE.15"));
++    }
++}
+diff --git a/apps/dock/src/flight.rs b/apps/dock/src/flight.rs
+index 545bb82..2932563 100644
+--- a/apps/dock/src/flight.rs
++++ b/apps/dock/src/flight.rs
+@@ -89,6 +89,11 @@ use windows_numerics::{Matrix3x2, Vector2};
+ use crate::gfx::Gfx;
+ 
+ const DURATION_SECONDS: f32 = 0.42;
++
++/// The genie's length with Settings › Dock › "Animation speed" applied.
++fn duration_seconds() -> f32 {
++    DURATION_SECONDS / crate::app::animation_speed()
++}
+ /// Screen rows per strip: the edge of the funnel steps by at most a few pixels.
+ const STRIP_ROWS: u32 = 3;
+ const MAX_STRIPS: u32 = 400;
+@@ -449,7 +454,7 @@ fn launch(gfx: &Gfx, genie: &Genie, drive: &CompositionPropertySet, reverse: boo
+     let at = |progress: f32| if reverse { 1.0 - progress } else { progress };
+     let linear = compositor.CreateLinearEasingFunction()?;
+     let duration = TimeSpan {
+-        Duration: (DURATION_SECONDS * 1e7) as i64,
++        Duration: (duration_seconds() * 1e7) as i64,
+     };
+     let animate = |name: &HSTRING, curve: fn(f32) -> f32, amount: f32| -> Result<()> {
+         let animation = compositor.CreateScalarKeyFrameAnimation()?;
+@@ -741,7 +746,7 @@ impl Flight {
+                         *stand_in = None;
+                     }
+                 }
+-                let t = now.saturating_duration_since(*start).as_secs_f32() / DURATION_SECONDS;
++                let t = now.saturating_duration_since(*start).as_secs_f32() / duration_seconds();
+                 if t < 1.0 {
+                     return true;
+                 }
+@@ -814,7 +819,7 @@ impl Flight {
+         let Phase::Flying { start, .. } = &self.phase else {
+             return 0;
+         };
+-        let elapsed = now.saturating_duration_since(*start).as_secs_f32() / DURATION_SECONDS;
++        let elapsed = now.saturating_duration_since(*start).as_secs_f32() / duration_seconds();
+         let t = if self.restoring {
+             1.0 - elapsed
+         } else {
+diff --git a/apps/dock/src/guard.rs b/apps/dock/src/guard.rs
+index dce0e11..cdbca8e 100644
+--- a/apps/dock/src/guard.rs
++++ b/apps/dock/src/guard.rs
+@@ -41,6 +41,8 @@ pub fn run(pid: u32) -> Result<()> {
+     }
+     // If the dock exited cleanly, it already restored the taskbar; repeating this is harmless.
+     taskbar::give_back_on_exit();
++    // The same for Windows' own notification pop-ups, if Docklume hid them.
++    crate::banners::restore_all();
+     // The dock turns off window transitions while it runs (genie effect); if
+     // it died without restoring them, do it here.
+     for window in WindowTracker::default().list() {
+diff --git a/apps/dock/src/main.rs b/apps/dock/src/main.rs
+index a7fb645..11b0f0e 100644
+--- a/apps/dock/src/main.rs
++++ b/apps/dock/src/main.rs
+@@ -13,6 +13,7 @@
+ 
+ mod app;
+ mod backbar;
++mod banners;
+ mod bt;
+ mod drop;
+ mod flight;
+@@ -72,6 +73,9 @@ fn main() -> Result<()> {
+             app::request_quit();
+             side_dock::request_quit();
+             taskbar::give_back();
++            // Also used by the installer before uninstalling: Windows' own
++            // notification pop-ups must come back even if no dock is running.
++            banners::restore_all();
+             Ok(())
+         }
+         ["--autostart", "on"] => {
+@@ -117,6 +121,8 @@ fn run_dock() -> Result<()> {
+     let result = app::run();
+     side_dock::stop();
+     native_island::stop();
++    // Windows' own notification pop-ups come back as soon as Docklume is gone.
++    banners::restore_all();
+     if !preview_mode() {
+         taskbar::give_back_on_exit();
+     }
+diff --git a/apps/dock/src/native_island.rs b/apps/dock/src/native_island.rs
+index 8ea604f..b47ef7d 100644
+--- a/apps/dock/src/native_island.rs
++++ b/apps/dock/src/native_island.rs
+@@ -3,7 +3,34 @@ use docklume_config::Config;
+ use std::{process::{Child,Command},sync::Mutex};
+ use windows::{core::w,Win32::System::Threading::{OpenEventW,SetEvent,EVENT_MODIFY_STATE},Win32::Foundation::CloseHandle};
+ static CHILD:Mutex<Option<Child>>=Mutex::new(None);
+-pub fn stop(){if let Ok(mut child)=CHILD.lock(){if let Some(mut p)=child.take(){let _=p.kill();let _=p.wait();}}}
++/// Whether the island should be running; the keeper below restarts it if it
++/// stops on its own (a crash or a driver reset), at most a few times.
++static WANTED:std::sync::atomic::AtomicBool=std::sync::atomic::AtomicBool::new(false);
++static KEEPER:std::sync::Once=std::sync::Once::new();
++pub fn stop(){WANTED.store(false,std::sync::atomic::Ordering::Relaxed);if let Ok(mut child)=CHILD.lock(){if let Some(mut p)=child.take(){let _=p.kill();let _=p.wait();}}}
++fn spawn_island()->std::io::Result<Child>{
++    let exe=std::env::current_exe()?.with_file_name("docklume-island.exe");
++    Command::new(exe).env("DOCKLUME_PARENT_PID",std::process::id().to_string()).spawn()
++}
++/// Restarts the island if it exits unexpectedly while it is wanted: up to 5
++/// times in 10 minutes, so a build that keeps failing does not loop forever.
++fn start_keeper(){
++    KEEPER.call_once(||{std::thread::spawn(||{
++        use std::time::{Duration,Instant};
++        let mut restarts:Vec<Instant>=Vec::new();
++        loop{
++            std::thread::sleep(Duration::from_secs(2));
++            if !WANTED.load(std::sync::atomic::Ordering::Relaxed){continue;}
++            let Ok(mut slot)=CHILD.lock() else {continue};
++            let exited=match slot.as_mut(){Some(p)=>matches!(p.try_wait(),Ok(Some(_))),None=>false};
++            if !exited{continue;}
++            restarts.retain(|at|at.elapsed()<Duration::from_secs(600));
++            if restarts.len()>=5{continue;}
++            restarts.push(Instant::now());
++            match spawn_island(){Ok(p)=>*slot=Some(p),Err(e)=>eprintln!("Docklume native island restart: {e}")}
++        }
++    });});
++}
+ pub fn configure(c:&Config){
+     if !c.island_enabled || crate::side_mode() || !(c.status_clock||c.status_battery||c.status_volume||c.status_media||c.status_weather||c.status_clipboard||c.island_hardware||c.island_performance||c.island_notifications){stop();return;}
+     let result=(||->std::io::Result<()> {
+@@ -21,9 +48,8 @@ pub fn configure(c:&Config){
+         let content=format!("[Settings]\r\n{}\r\n",values.iter().map(|(k,v)|format!("{k}={v}")).collect::<Vec<_>>().join("\r\n"));
+         let temp=folder.join("island.ini.tmp");std::fs::write(&temp,content)?;std::fs::rename(temp,folder.join("island.ini"))?;
+         let mut slot=CHILD.lock().map_err(|_|std::io::Error::other("Island process lock failed"))?;
+-        if slot.as_mut().is_some_and(|p|matches!(p.try_wait(),Ok(None))){unsafe{if let Ok(e)=OpenEventW(EVENT_MODIFY_STATE,false,w!("Local\\Docklume.Island.Reload")){let _=SetEvent(e);let _=CloseHandle(e);}}return Ok(());}
+-        let exe=std::env::current_exe()?.with_file_name("docklume-island.exe");
+-        *slot=Some(Command::new(exe).env("DOCKLUME_PARENT_PID",std::process::id().to_string()).spawn()?);Ok(())
++        if slot.as_mut().is_some_and(|p|matches!(p.try_wait(),Ok(None))){WANTED.store(true,std::sync::atomic::Ordering::Relaxed);unsafe{if let Ok(e)=OpenEventW(EVENT_MODIFY_STATE,false,w!("Local\\Docklume.Island.Reload")){let _=SetEvent(e);let _=CloseHandle(e);}}return Ok(());}
++        *slot=Some(spawn_island()?);WANTED.store(true,std::sync::atomic::Ordering::Relaxed);start_keeper();Ok(())
+     })();
+     if let Err(e)=result{eprintln!("Docklume native island: {e}");}
+ }
+diff --git a/apps/dock/src/notecenter.rs b/apps/dock/src/notecenter.rs
+index da312bb..f3a3f3e 100644
+--- a/apps/dock/src/notecenter.rs
++++ b/apps/dock/src/notecenter.rs
+@@ -65,7 +65,9 @@ const ISLAND_SHOW: usize = 0x444C_4E01;
+ const ISLAND_DISMISS: usize = 0x444C_4E02;
+ /// Side of the app icons kept for the list and the island.
+ const ICON_SIDE: u32 = 48;
+-/// How often the list is read when Windows does not deliver its event.
++/// How often the list is read when Windows does not deliver its event. A
++/// watcher on Windows' notification database (see `watch_database`) wakes
++/// the worker the moment anything changes, so this is only a safety net.
+ const POLL: Duration = Duration::from_millis(1500);
+ /// With the event, a slow safety read in case one was missed.
+ const RESYNC: Duration = Duration::from_secs(30);
+@@ -145,6 +147,9 @@ static PREVIEW: AtomicBool = AtomicBool::new(true);
+ static FOCUS_PAUSE: AtomicBool = AtomicBool::new(true);
+ static SECONDS: AtomicU32 = AtomicU32::new(5);
+ static DOCK_FLASH: AtomicBool = AtomicBool::new(true);
++/// Windows' own pop-ups are to be hidden (see `banners`); applied by the
++/// worker once it knows Docklume may read notifications.
++static HIDE_BANNERS: AtomicBool = AtomicBool::new(false);
+ 
+ fn with_store<T>(f: impl FnOnce(&mut Store) -> T) -> T {
+     let mut slot = STORE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+@@ -192,6 +197,11 @@ pub fn configure(config: &Config, window: isize) {
+     FOCUS_PAUSE.store(config.notification_focus, Ordering::Relaxed);
+     SECONDS.store(config.notification_seconds.clamp(3, 15), Ordering::Relaxed);
+     DOCK_FLASH.store(config.dock_notification_flash, Ordering::Relaxed);
++    // Windows' pop-ups are hidden only while the island can show them instead.
++    let hide = wanted && config.hide_windows_banners && config.island_notifications && config.island_enabled;
++    if HIDE_BANNERS.swap(hide, Ordering::Relaxed) && !hide {
++        crate::banners::set_enabled(false);
++    }
+     WANTED.store(wanted, Ordering::Relaxed);
+     if wanted && !RUNNING.swap(true, Ordering::AcqRel) {
+         thread::spawn(worker);
+@@ -420,6 +430,9 @@ fn worker() {
+                 continue;
+             }
+         }
++        // Real-time: wake up as soon as Windows writes a notification (or its
++        // removal) to its database, instead of waiting for the next poll.
++        let watching = watch_database();
+         // Windows delivers the change event only to packaged apps; without
+         // it, the list is read on a short timer.
+         let token = listener
+@@ -430,7 +443,13 @@ fn worker() {
+                 },
+             ))
+             .ok();
++        let mut hiding = false;
+         while WANTED.load(Ordering::Relaxed) {
++            let hide = HIDE_BANNERS.load(Ordering::Relaxed);
++            if hide != hiding {
++                crate::banners::set_enabled(hide);
++                hiding = hide;
++            }
+             run_commands(&listener);
+             if read(&listener, &mut known, &mut icons, first).is_err() {
+                 break;
+@@ -438,6 +457,10 @@ fn worker() {
+             first = false;
+             sleep(if token.is_some() { RESYNC } else { POLL });
+         }
++        if hiding {
++            crate::banners::set_enabled(false);
++        }
++        watching.store(false, Ordering::Relaxed);
+         if let Some(token) = token {
+             let _ = listener.RemoveNotificationChanged(token);
+         }
+@@ -458,6 +481,55 @@ fn worker() {
+     }
+ }
+ 
++/// Watches Windows' notification database folder and wakes the worker,
++/// shortly after each write, so new and dismissed notifications show up in
++/// Docklume at once. Returns the flag that stops the watcher.
++fn watch_database() -> Arc<AtomicBool> {
++    use windows::Win32::{
++        Foundation::WAIT_OBJECT_0,
++        Storage::FileSystem::{
++            FILE_NOTIFY_CHANGE_FILE_NAME, FILE_NOTIFY_CHANGE_LAST_WRITE, FILE_NOTIFY_CHANGE_SIZE,
++            FindCloseChangeNotification, FindFirstChangeNotificationW, FindNextChangeNotification,
++        },
++        System::Threading::WaitForSingleObject,
++    };
++    let running = Arc::new(AtomicBool::new(true));
++    let flag = running.clone();
++    let Some(folder) = std::env::var_os("LOCALAPPDATA")
++        .map(|base| std::path::PathBuf::from(base).join(r"Microsoft\Windows\Notifications"))
++        .filter(|folder| folder.is_dir())
++    else {
++        return running;
++    };
++    thread::spawn(move || {
++        // SAFETY: The change handle is used only on this thread and closed
++        // before it returns.
++        unsafe {
++            let Ok(handle) = FindFirstChangeNotificationW(
++                &HSTRING::from(folder.as_os_str()),
++                false,
++                FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_FILE_NAME,
++            ) else {
++                return;
++            };
++            while flag.load(Ordering::Relaxed) && WANTED.load(Ordering::Relaxed) {
++                // Wakes once a second to notice when it should stop.
++                if WaitForSingleObject(handle, 1000) == WAIT_OBJECT_0 {
++                    // Windows writes the database in a few steps; read once
++                    // they are done instead of in the middle.
++                    thread::sleep(Duration::from_millis(120));
++                    wake();
++                    if FindNextChangeNotification(handle).is_err() {
++                        break;
++                    }
++                }
++            }
++            let _ = FindCloseChangeNotification(handle);
++        }
++    });
++    running
++}
++
+ fn set_access(access: Access) {
+     let changed = with_store(|store| std::mem::replace(&mut store.access, access) != access);
+     if changed {
+@@ -501,6 +573,9 @@ fn read(
+             continue;
+         }
+         if let Some(note) = parse(&item, id, icons) {
++            if !first && HIDE_BANNERS.load(Ordering::Relaxed) {
++                crate::banners::seen_app(&note.aumid);
++            }
+             known.insert(id, note.clone());
+             fresh.push(note);
+         }
+@@ -736,10 +811,12 @@ fn send(window: HWND, kind: usize, payload: &[u8]) {
+     // island is skipped after the timeout.
+     unsafe {
+         let mut result = 0usize;
++        // The island accepts banners only from the dock that started it, and
++        // checks that through the sending window passed here.
+         let _ = SendMessageTimeoutW(
+             window,
+             WM_COPYDATA,
+-            WPARAM(0),
++            WPARAM(crate::app::main_window().0 as usize),
+             LPARAM(&data as *const COPYDATASTRUCT as isize),
+             SMTO_ABORTIFHUNG,
+             500,
+diff --git a/apps/island/island.cpp b/apps/island/island.cpp
+index 37df729..bdf2079 100644
+--- a/apps/island/island.cpp
++++ b/apps/island/island.cpp
+@@ -6343,6 +6343,12 @@ std::string HttpGet(const wchar_t* host, const wchar_t* path, bool https = true)
+         Wh_Log(L"Weather HttpGet: WinHttpOpen failed with error %lu", GetLastError());
+         return response;
+     }
++    // Docklume: without timeouts a stalled server or captive portal could park
++    // the weather thread indefinitely (WinHTTP's receive default is 30 s per
++    // read, with no overall limit); match the other HTTP helpers.
++    WinHttpSetTimeouts(hSession, 8000, 8000, 10000, 15000);
++    // A weather answer is a few KB; anything far larger is not one.
++    constexpr size_t kMaxWeatherBytes = 1024u * 1024u;
+ 
+     HINTERNET hConnect = WinHttpConnect(hSession, host, https ? INTERNET_DEFAULT_HTTPS_PORT : INTERNET_DEFAULT_HTTP_PORT, 0);
+     if (hConnect) {
+@@ -6358,6 +6364,11 @@ std::string HttpGet(const wchar_t* host, const wchar_t* path, bool https = true)
+                         if (WinHttpReadData(hRequest, buffer.data(), size, &downloaded)) {
+                             buffer[downloaded] = '\0';
+                             response.append(buffer.data());
++                            if (response.size() > kMaxWeatherBytes) {
++                                Wh_Log(L"Weather HttpGet: response too large, ignored");
++                                response.clear();
++                                break;
++                            }
+                         } else {
+                             Wh_Log(L"Weather HttpGet: WinHttpReadData failed with error %lu", GetLastError());
+                         }
+@@ -9167,6 +9178,21 @@ bool NotificationGlowAllowed(const std::wstring& app, double now) {
+     return true;
+ }
+ 
++// Docklume: `sender` is the window the WM_COPYDATA came from (its wParam).
++// The dock passes its own window; the message is trusted only when that
++// window belongs to the process named in DOCKLUME_PARENT_PID.
++bool IsFromParentDock(HWND sender) {
++    static const DWORD parentPid = [] {
++        wchar_t text[32] = {};
++        const DWORD length = GetEnvironmentVariableW(L"DOCKLUME_PARENT_PID", text, ARRAYSIZE(text));
++        return (length > 0 && length < ARRAYSIZE(text)) ? static_cast<DWORD>(wcstoul(text, nullptr, 10)) : 0ul;
++    }();
++    if (parentPid == 0 || !sender || !IsWindow(sender)) return false;
++    DWORD senderPid = 0;
++    GetWindowThreadProcessId(sender, &senderPid);
++    return senderPid == parentPid;
++}
++
+ bool ReceiveDockNotification(const COPYDATASTRUCT* data) {
+     if (!data || !data->lpData) return false;
+     const uint8_t* bytes = static_cast<const uint8_t*>(data->lpData);
+@@ -9251,7 +9277,42 @@ void NotifyDockNotificationClicked(uint32_t id) {
+     }
+ }
+ 
++// Docklume: password managers and other apps mark secrets they copy with the
++// standard "do not monitor" clipboard formats. A clipboard notice that prints
++// the first 96 characters would otherwise put a copied password on screen, so
++// for such content no notice is shown at all.
++bool ClipboardContentIsPrivate(HWND hwnd) {
++    static const UINT excludeFormat =
++        RegisterClipboardFormatW(L"ExcludeClipboardContentFromMonitorProcessing");
++    static const UINT ignoreFormat = RegisterClipboardFormatW(L"Clipboard Viewer Ignore");
++    static const UINT historyFormat = RegisterClipboardFormatW(L"CanIncludeInClipboardHistory");
++    if ((excludeFormat && IsClipboardFormatAvailable(excludeFormat)) ||
++        (ignoreFormat && IsClipboardFormatAvailable(ignoreFormat))) {
++        return true;
++    }
++    if (!historyFormat || !IsClipboardFormatAvailable(historyFormat)) {
++        return false;
++    }
++    // CanIncludeInClipboardHistory = 0 means "keep this out of history".
++    bool isPrivate = true;  // if it cannot be read, err on the private side
++    if (OpenClipboard(hwnd)) {
++        if (HANDLE data = GetClipboardData(historyFormat)) {
++            if (GlobalSize(data) >= sizeof(DWORD)) {
++                if (const auto* value = static_cast<const DWORD*>(GlobalLock(data))) {
++                    isPrivate = (*value == 0);
++                    GlobalUnlock(data);
++                }
++            }
++        }
++        CloseClipboard();
++    }
++    return isPrivate;
++}
++
+ void CaptureClipboard(HWND hwnd) {
++    if (ClipboardContentIsPrivate(hwnd)) {
++        return;
++    }
+     ClipboardSnapshot clip;
+     clip.expiresAt = NowSeconds() + 2.5;
+     HWND owner = GetClipboardOwner();
+@@ -12949,6 +13010,9 @@ class Renderer {
+ 
+     float lastFontScale_ = 0.0f;
+     float lastTextScale_ = 0.0f;
++    // > 1 when the collapsed pill text is enlarged for a small island (see
++    // EnsureTextFormats); the painter then also draws it fully opaque.
++    float compactIdleBoost_ = 1.0f;
+     std::wstring lastFontFamily_;
+     // textScale is an independent typography multiplier (the Text size setting):
+     // sizeScale magnifies the whole island via a transform, whereas this changes
+@@ -12962,6 +13026,17 @@ class Renderer {
+         lastTextScale_ = textScale;
+         const float ts = Clamp(textScale, 0.7f, 1.6f);
+ 
++        // Docklume: keep the collapsed pill readable at small island sizes.
++        // sizeScale (which already includes the monitor DPI) shrinks the whole
++        // island through a transform, so at 70-85 % the 13 px clock and weather
++        // land on 9-11 physical pixels and turn thin and blurry. Below ~12.5
++        // physical pixels the collapsed text grows back (up to +40 %) and turns
++        // bold; the strip is measured from this same format, so the pill widens
++        // to fit instead of clipping. Expanded views keep their exact layout.
++        const float physicalIdlePx = 13.0f * ts * std::max(0.05f, scale);
++        compactIdleBoost_ = Clamp(12.5f / physicalIdlePx, 1.0f, 1.4f);
++        const bool compactIdle = compactIdleBoost_ > 1.001f;
++
+         // Every format below is about to be recreated at a new size, so any
+         // width measured against the old ones is stale.
+         idleClockWidthCache_.valid = false;
+@@ -13020,8 +13095,9 @@ class Renderer {
+                      DWRITE_FONT_WEIGHT_BOLD, DWRITE_FONT_STYLE_NORMAL,
+                      DWRITE_FONT_STRETCH_NORMAL, 42.0f * ts, hugeTextFormat_);
+         createFormat(mainFamily, defaultDisplay,
+-                     DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_FONT_STYLE_NORMAL,
+-                     DWRITE_FONT_STRETCH_NORMAL, 13.0f * ts, idleTextFormat_);
++                     compactIdle ? DWRITE_FONT_WEIGHT_BOLD : DWRITE_FONT_WEIGHT_SEMI_BOLD,
++                     DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
++                     13.0f * ts * compactIdleBoost_, idleTextFormat_);
+         createFormat(mainFamily, defaultDisplay,
+                      DWRITE_FONT_WEIGHT_BOLD, DWRITE_FONT_STYLE_NORMAL,
+                      DWRITE_FONT_STRETCH_NORMAL, 63.0f * ts, calDayLargeFormat_);
+@@ -16091,7 +16167,9 @@ class Renderer {
+             // Each slot is exactly its measured width, and the measurement used the
+             // widest-digit form, so the live string is centred inside a box it is
+             // guaranteed to fit rather than drifting as the digits change.
+-            textBrush_->SetOpacity(0.96f);
++            // Fully opaque when the island is small: the 4 % fade costs a lot of
++            // contrast once the strokes are only a pixel or two wide.
++            textBrush_->SetOpacity(compactIdleBoost_ > 1.001f ? 1.0f : 0.96f);
+             const D2D1_RECT_F timeRect =
+                 D2D1::RectF(slotX, rect.top, slotX + idleMetrics.clockWidth, rect.bottom);
+             target_->DrawTextW(timeBuf, static_cast<UINT32>(wcslen(timeBuf)), idleFmt,
+@@ -20194,7 +20272,7 @@ class Renderer {
+     }
+ 
+     void DrawNotification(const SharedState& state, D2D1_RECT_F rect) {
+-        if (rect.bottom - rect.top < 48.0f || rect.right - rect.left < 120.0f) return;
++        if (rect.bottom - rect.top < 40.0f || rect.right - rect.left < 120.0f) return;
+         const double now = NowSeconds();
+         const float ttl = state.notification.ttl > 0.0f ? state.notification.ttl : 4.0f;
+         const float remaining = Clamp(static_cast<float>(state.notification.expiresAt - now), 0.0f, ttl);
+@@ -20202,10 +20280,10 @@ class Renderer {
+ 
+         const float cy = (rect.top + rect.bottom) * 0.5f;
+         // Apple DI: app icon is a large iOS-style rounded square.
+-        const float iconSz = (rect.bottom - rect.top) - 16.0f;
+-        D2D1_RECT_F badge = D2D1::RectF(rect.left + 14, cy - iconSz * 0.5f,
+-                                        rect.left + 14 + iconSz, cy + iconSz * 0.5f);
+-        const float br = iconSz * 0.35f;  // Softer iOS superellipse-like squircle.
++        const float iconSz = std::min(32.0f, (rect.bottom - rect.top) - 14.0f);
++        D2D1_RECT_F badge = D2D1::RectF(rect.left + 12, cy - iconSz * 0.5f,
++                                        rect.left + 12 + iconSz, cy + iconSz * 0.5f);
++        const float br = iconSz * 0.26f;  // macOS app-icon corner.
+ 
+         // Icon background plate.
+         ComPtr<ID2D1SolidColorBrush> plateBrush;
+@@ -20216,19 +20294,6 @@ class Renderer {
+             DrawRoundedBitmapPixels(*state.notification.icon, badge, br,
+                                     notificationIconBitmap_, notificationIconGeneration_, 1.0f);
+ 
+-            // Draw a red dot (badge) at the top-right of the app icon
+-            ComPtr<ID2D1SolidColorBrush> badgeColor;
+-            target_->CreateSolidColorBrush(D2D1::ColorF(1.0f, 0.23f, 0.18f, 1.0f), &badgeColor);
+-
+-            const float dotR = iconSz * 0.13f;
+-            const float dotX = badge.right - dotR * 0.5f;
+-            const float dotY = badge.top + dotR * 0.5f;
+-
+-            target_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(dotX, dotY), dotR, dotR), badgeColor.Get());
+-
+-            ComPtr<ID2D1SolidColorBrush> badgeBorder;
+-            target_->CreateSolidColorBrush(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.95f), &badgeBorder);
+-            target_->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(dotX, dotY), dotR, dotR), badgeBorder.Get(), 0.9f);
+         } else {
+             const wchar_t* glyph = usingFluentIcons_ ? L"\uEA8F" : L"\uE7E7";
+             textBrush_->SetOpacity(0.95f);
+@@ -20267,74 +20332,45 @@ class Renderer {
+         mutedBrush_->SetOpacity(0.50f);
+     }
+ 
++    // Docklume: macOS-style volume HUD. A speaker that shows the level (muted,
++    // low, medium, high) and a thin bar that fills smoothly (displayPercent is
++    // animated); no device name or number, like the Mac.
+     void DrawVolume(const SharedState& state, D2D1_RECT_F rect) {
+-        if (rect.bottom - rect.top < 24.0f || rect.right - rect.left < 140.0f) return;
++        if (rect.bottom - rect.top < 24.0f || rect.right - rect.left < 100.0f) return;
+         const bool muted = state.volume.muted || state.volume.percent == 0;
+         const float cy = (rect.top + rect.bottom) * 0.5f;
+-        const float badgeSz = (rect.bottom - rect.top) - 16.0f;
+-        D2D1_RECT_F badge = D2D1::RectF(rect.left + 14, cy - badgeSz * 0.5f,
+-                                        rect.left + 14 + badgeSz, cy + badgeSz * 0.5f);
+-        const float br = badgeSz * 0.35f; // Softer squircle corners
+-
+-        ComPtr<ID2D1SolidColorBrush> badgeBg;
+-        target_->CreateSolidColorBrush(material_.raisedStrong, &badgeBg);
+-        target_->FillRoundedRectangle(D2D1::RoundedRect(badge, br, br), badgeBg.Get());
++        const float pct = Clamp(state.volume.displayPercent / 100.0f, 0.0f, 1.0f);
+ 
+-        const wchar_t* glyph = muted ? L"\uE74F" : (usingFluentIcons_ ? L"\uE767" : L"\uE993");
++        const wchar_t* glyph = L"\uE74F";  // muted
++        if (!muted) {
++            glyph = pct < 0.34f ? L"\uE993" : (pct < 0.67f ? L"\uE994" : L"\uE995");
++        }
++        const D2D1_RECT_F iconRect = D2D1::RectF(rect.left + 14.0f, cy - 10.0f, rect.left + 36.0f, cy + 10.0f);
+         textBrush_->SetOpacity(0.95f);
+-
+         if (iconFormat_) {
+             iconFormat_->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+             iconFormat_->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+-
+-            target_->DrawTextW(glyph, static_cast<UINT32>(wcslen(glyph)), iconFormat_.Get(), badge,
++            target_->DrawTextW(glyph, static_cast<UINT32>(wcslen(glyph)), iconFormat_.Get(), iconRect,
+                                textBrush_.Get(), D2D1_DRAW_TEXT_OPTIONS_CLIP);
+-
+             iconFormat_->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+             iconFormat_->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+         }
+-
+-        const float tx = badge.right + 14;
+-        D2D1_RECT_F labelRect = D2D1::RectF(tx, cy - 13.0f, rect.right - 58, cy + 3.0f);
+-        mutedBrush_->SetOpacity(0.50f);
+-        const std::wstring deviceLabel =
+-            state.volume.deviceName.empty() ? std::wstring(Loc(L"Volume")) : state.volume.deviceName;
+-        target_->DrawTextW(deviceLabel.c_str(), static_cast<UINT32>(deviceLabel.size()),
+-                           smallTextFormat_.Get(), labelRect, mutedBrush_.Get(),
+-                           D2D1_DRAW_TEXT_OPTIONS_CLIP);
+-
+-        wchar_t value[32] = {};
+-        if (muted) {
+-            wcscpy_s(value, ARRAYSIZE(value), Loc(L"Muted"));
+-        } else {
+-            swprintf_s(value, L"%d%%", state.volume.percent);
+-        }
+-        D2D1_RECT_F valueRect = D2D1::RectF(rect.right - 58, cy - 13.0f, rect.right - 14, cy + 3.0f);
+-        target_->DrawTextW(value, static_cast<UINT32>(wcslen(value)), smallTextFormat_.Get(),
+-                           valueRect, textBrush_.Get(), D2D1_DRAW_TEXT_OPTIONS_CLIP);
+         textBrush_->SetOpacity(0.90f);
+ 
+-        D2D1_RECT_F track = D2D1::RectF(tx, cy + 7.0f, rect.right - 14, cy + 12.0f);
+-        // Shared accent track, so the volume bar matches the media scrubber.
+-        const float pct = Clamp(state.volume.displayPercent / 100.0f, 0.0f, 1.0f);
+-        if (muted) {
+-            // Muted still shows the level, just drained of colour.
+-            ComPtr<ID2D1SolidColorBrush> trackBrush;
+-            if (SUCCEEDED(target_->CreateSolidColorBrush(material_.raisedStrong, &trackBrush)) && trackBrush) {
+-                target_->FillRoundedRectangle(D2D1::RoundedRect(track, 2.5f, 2.5f), trackBrush.Get());
+-            }
+-            D2D1_RECT_F fill = D2D1::RectF(track.left, track.top,
+-                                           track.left + (track.right - track.left) * pct,
+-                                           track.bottom);
+-            ComPtr<ID2D1SolidColorBrush> dim;
+-            if (SUCCEEDED(target_->CreateSolidColorBrush(
+-                    WithAlpha(material_.textSecondary, 0.35f), &dim)) && dim) {
+-                target_->FillRoundedRectangle(D2D1::RoundedRect(fill, 2.5f, 2.5f), dim.Get());
+-            }
+-        } else {
+-            DrawAccentTrack(track, pct, 2.5f);
++        const D2D1_RECT_F track = D2D1::RectF(iconRect.right + 10.0f, cy - 2.5f, rect.right - 18.0f, cy + 2.5f);
++        ComPtr<ID2D1SolidColorBrush> trackBrush;
++        if (SUCCEEDED(target_->CreateSolidColorBrush(WithAlpha(material_.textSecondary, 0.28f), &trackBrush)) && trackBrush) {
++            target_->FillRoundedRectangle(D2D1::RoundedRect(track, 2.5f, 2.5f), trackBrush.Get());
++        }
++        const D2D1_RECT_F fill = D2D1::RectF(track.left, track.top,
++                                             track.left + (track.right - track.left) * pct, track.bottom);
++        ComPtr<ID2D1SolidColorBrush> fillBrush;
++        const D2D1_COLOR_F fillColor = muted ? WithAlpha(material_.textSecondary, 0.45f)
++                                             : D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.95f);
++        if (fill.right > fill.left + 0.5f &&
++            SUCCEEDED(target_->CreateSolidColorBrush(fillColor, &fillBrush)) && fillBrush) {
++            target_->FillRoundedRectangle(D2D1::RoundedRect(fill, 2.5f, 2.5f), fillBrush.Get());
+         }
+-        accentBrush_->SetOpacity(1.0f);
+         mutedBrush_->SetOpacity(0.58f);
+     }
+ 
+@@ -21851,10 +21887,16 @@ Activity ActivityForKind(IslandKind kind, const Settings& settings, const Shared
+             activity.height = 56.0f;
+             break;
+         case IslandKind::Notification:
+-            activity.width = 360.0f;
+-            activity.height = 58.0f;
++            // Docklume: a compact banner in the spirit of macOS: icon, app
++            // name and one line of text.
++            activity.width = 300.0f;
++            activity.height = 48.0f;
+             break;
+         case IslandKind::Volume:
++            // Docklume: macOS-style level HUD: just the speaker and the bar.
++            activity.width = 210.0f;
++            activity.height = 38.0f;
++            break;
+         case IslandKind::Brightness:
+             activity.width = 300.0f;
+             activity.height = 54.0f;
+@@ -23273,6 +23315,9 @@ LRESULT CALLBACK OverlayWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
+         }
+ 
+         case WM_COPYDATA:
++            // Only the dock that started this island may show or dismiss
++            // banners; any other program could otherwise post fake ones.
++            if (!IsFromParentDock(reinterpret_cast<HWND>(wParam))) return FALSE;
+             return ReceiveDockNotification(reinterpret_cast<const COPYDATASTRUCT*>(lParam)) ? TRUE : FALSE;
+ 
+         case WM_CLIPBOARDUPDATE:
+diff --git a/apps/settings/src-tauri/installer/installer.nsi b/apps/settings/src-tauri/installer/installer.nsi
+index 15eb725..459bba9 100644
+--- a/apps/settings/src-tauri/installer/installer.nsi
++++ b/apps/settings/src-tauri/installer/installer.nsi
+@@ -92,7 +92,7 @@ VIAddVersionKey "ProductName" "${PRODUCTNAME}"
+ VIAddVersionKey "FileDescription" "${PRODUCTNAME}"
+ VIAddVersionKey "LegalCopyright" "${COPYRIGHT}"
+ VIAddVersionKey "CompanyName" "${MANUFACTURER}"
+-VIAddVersionKey "Comments" "Developer contact: mail@sadiqtbh.com"
++VIAddVersionKey "Comments" "Developer contact: hello@docklume.click"
+ VIAddVersionKey "FileVersion" "${VERSION}"
+ VIAddVersionKey "ProductVersion" "${VERSION}"
+ 
+@@ -374,6 +374,14 @@ Function PageLeaveReinstall
+       ReadRegStr $4 SHCTX "${MANUPRODUCTKEY}" ""
+       ReadRegStr $R1 SHCTX "${UNINSTKEY}" "UninstallString"
+       ${IfThen} $UpdateMode = 1 ${|} StrCpy $R1 "$R1 /UPDATE" ${|} ; append /UPDATE
++      ; Docklume: removing the old version only to install another one (upgrade
++      ; or downgrade) is an update for the uninstaller too. Without /UPDATE it
++      ; would turn off "Open Docklume at login" and remove the Start menu pin;
++      ; settings, pinned apps and custom icons in %APPDATA% are kept either way.
++      ${If} $UpdateMode <> 1
++      ${AndIf} $R0 <> 0
++        StrCpy $R1 "$R1 /UPDATE"
++      ${EndIf}
+       ${IfThen} $PassiveMode = 1 ${|} StrCpy $R1 "$R1 /P" ${|} ; append /P
+       StrCpy $R1 "$R1 _?=$4" ; append uninstall directory
+       ExecWait '$R1' $0
+@@ -766,8 +774,8 @@ Section Install
+     WriteRegStr SHCTX "${UNINSTKEY}" "HelpLink" "${HOMEPAGE}"
+   !endif
+   ; Developer contact, shown in Apps & features / Add or Remove Programs.
+-  WriteRegStr SHCTX "${UNINSTKEY}" "Contact" "mail@sadiqtbh.com"
+-  WriteRegStr SHCTX "${UNINSTKEY}" "Comments" "Developer contact: mail@sadiqtbh.com"
++  WriteRegStr SHCTX "${UNINSTKEY}" "Contact" "hello@docklume.click"
++  WriteRegStr SHCTX "${UNINSTKEY}" "Comments" "Developer contact: hello@docklume.click"
+ 
+   ; Create start menu shortcut
+   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
+diff --git a/apps/settings/src-tauri/src/main.rs b/apps/settings/src-tauri/src/main.rs
+index 017c736..fa0ae5b 100644
+--- a/apps/settings/src-tauri/src/main.rs
++++ b/apps/settings/src-tauri/src/main.rs
+@@ -21,7 +21,7 @@ fn dock_exe() -> io::Result<PathBuf> {
+ fn open_contact(kind: String) -> Result<(), String> {
+     let target = match kind.as_str() {
+         "website" => docklume_shell::links::WEBSITE,
+-        "email" => "mailto:mail@sadiqtbh.com",
++        "email" => "mailto:hello@docklume.click",
+         "feedback" => {
+             let mail = docklume_shell::links::feedback_mailto(env!("CARGO_PKG_VERSION"));
+             return docklume_shell::launcher::open(&mail).map_err(|e| e.to_string());
+diff --git a/apps/settings/src-tauri/tauri.bundle.conf.json b/apps/settings/src-tauri/tauri.bundle.conf.json
+index 593376a..3114623 100644
+--- a/apps/settings/src-tauri/tauri.bundle.conf.json
++++ b/apps/settings/src-tauri/tauri.bundle.conf.json
+@@ -8,7 +8,7 @@
+     "publisher": "Yeasin Arafat Sadiq",
+     "homepage": "https://www.docklume.click",
+     "shortDescription": "Lightweight Dock for Windows",
+-    "copyright": "Copyright (C) 2026 Yeasin Arafat Sadiq <mail@sadiqtbh.com>. GPL-3.0.",
++    "copyright": "Copyright (C) 2026 Yeasin Arafat Sadiq <hello@docklume.click>. GPL-3.0.",
+     "category": "Utility",
+     "externalBin": [
+       "binaries/docklume"
+diff --git a/apps/settings/src-tauri/tauri.conf.json b/apps/settings/src-tauri/tauri.conf.json
+index 8ad36a5..6bda48c 100644
+--- a/apps/settings/src-tauri/tauri.conf.json
++++ b/apps/settings/src-tauri/tauri.conf.json
+@@ -41,7 +41,7 @@
+       "icons/icon.ico"
+     ],
+     "publisher": "Yeasin Arafat Sadiq",
+-    "copyright": "Copyright (C) 2026 Yeasin Arafat Sadiq <mail@sadiqtbh.com>. GPL-3.0.",
++    "copyright": "Copyright (C) 2026 Yeasin Arafat Sadiq <hello@docklume.click>. GPL-3.0.",
+     "homepage": "https://www.docklume.click"
+   },
+   "plugins": {}
+diff --git a/apps/settings/src/App.tsx b/apps/settings/src/App.tsx
+index 701a1dd..79880ea 100644
+--- a/apps/settings/src/App.tsx
++++ b/apps/settings/src/App.tsx
+@@ -21,6 +21,7 @@ import { type SectionId, SectionIcon } from "./icons";
+ import { AppIconsSection, SearchResults, SectionReset, SideDockSection, SystemTraySection, ThemesSection } from "./sections";
+ import en from "./i18n/en.json";
+ import { applySettingsTheme } from "./theme";
++import { MoreOptions, QuickSetup, SearchingContext } from "./quicksetup";
+ 
+ /** Dragging a slider saves at most this often; the dock redraws on each save. */
+ type Texts = typeof en;
+@@ -140,7 +141,8 @@ export function App() {
+   const renderSection = (s: SectionId) => (
+     s === "dock" ? (
+             <>
+-              <Card>
++              <QuickSetup config={config} update={update} />
++              <Card title="Size and position">
+                 <Row label="Dock position" hint="Choose any screen edge. Size automatically fits the display.">
+                   <Segmented<Config["position"]> label="Dock position" value={config.position}
+                     options={[{value:"bottom",label:"Bottom"},{value:"top",label:"Top"},{value:"left",label:"Left"},{value:"right",label:"Right"}]}
+@@ -259,8 +261,20 @@ export function App() {
+                     onChange={(on) => update({ genie: on, bounceOnOpen: on })}
+                   />
+                 </Row>
++                <Row label="Animation speed" hint="How fast the dock magnifies, hides and draws windows in. 100 feels like the Mac.">
++                  <Slider
++                    label="Animation speed"
++                    value={config.animationSpeed ?? 100} defaultValue={defaults?.animationSpeed ?? 100}
++                    min={50}
++                    max={200}
++                    before="Slower"
++                    after="Faster"
++                    disabled={config.reducedMotion}
++                    onChange={(animationSpeed) => update({ animationSpeed })}
++                  />
++                </Row>
+               </Card>
+-              <Card title="Advanced">
++              <MoreOptions title="More options" summary="Reduce motion, click-through and the bar behind the dock">
+                 <Row label="Reduce motion" hint="Disables magnification, bounce and genie animations."><Toggle label="Reduce motion" checked={config.reducedMotion} onChange={(reducedMotion)=>update({reducedMotion})}/></Row>
+                 <Row label="Click-through empty areas" hint="Clicks on the dock's background and the gaps between icons go to the window underneath.">
+                   <Toggle
+@@ -276,7 +290,7 @@ export function App() {
+                     onChange={(fullBar) => update({ fullBar })}
+                   />
+                 </Row>
+-              </Card>
++              </MoreOptions>
+               <SystemTraySection config={config} update={update} />
+               <SideDockSection config={config} update={update} />
+             </>
+@@ -303,8 +317,8 @@ export function App() {
+                 <Toggle label="Dynamic Island" checked={config.islandEnabled} onChange={(islandEnabled)=>update({islandEnabled})}/>
+               </Row>
+               <Row label="Expand on hover" hint="Rest the pointer on the island to open it; move away to close it. Scroll to switch pages."><Toggle label="Expand on hover" checked={config.islandExpandHover} onChange={islandExpandHover=>update({islandExpandHover})}/></Row>
+-              <Row label="Position"><select aria-label="Island position" value={config.islandPosition} onChange={e=>update({islandPosition:e.target.value})}>{[['top-center','Top Center'],['top-left','Top Left'],['top-right','Top Right'],['bottom-center','Bottom Center'],['bottom-left','Bottom Left'],['bottom-right','Bottom Right']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></Row>
+-              <Row label="Size"><Slider label="Island size" value={config.islandScale} defaultValue={defaults?.islandScale} min={70} max={160} before="70%" after="160%" onChange={islandScale=>update({islandScale})}/></Row>
++              <Row label="Position" hint="Where the island sits on the screen."><select aria-label="Island position" value={config.islandPosition} onChange={e=>update({islandPosition:e.target.value})}>{[['top-center','Top Center'],['top-left','Top Left'],['top-right','Top Right'],['bottom-center','Bottom Center'],['bottom-left','Bottom Left'],['bottom-right','Bottom Right']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></Row>
++              <Row label="Island size" hint="Smaller sizes keep the clock and weather bold so they stay easy to read."><Slider label="Island size" value={config.islandScale} defaultValue={defaults?.islandScale} min={70} max={160} before="Small" after="Large" onChange={islandScale=>update({islandScale})}/></Row>
+             </Card>
+             <Card title="What the island shows">
+               {([
+@@ -331,6 +345,9 @@ export function App() {
+               <Row label="Show on the Dynamic Island" hint="App icon, title and a short preview. Click the banner to open the app.">
+                 <Toggle label="Show on the Dynamic Island" checked={config.islandNotifications} onChange={(islandNotifications)=>update({islandNotifications})}/>
+               </Row>
++              <SubRow label="Hide Windows pop-ups" hint="Each notification shows once, the Docklume way. They still collect in Windows' notification center, and Windows security and system alerts always appear. Windows pop-ups come back by themselves when you turn this off or close Docklume." open={config.islandNotifications && config.islandEnabled}>
++                <Toggle label="Hide Windows pop-ups" checked={config.hideWindowsBanners ?? false} onChange={(hideWindowsBanners)=>update({hideWindowsBanners})}/>
++              </SubRow>
+               <Row label="Glow on the Dynamic Island" hint="A short, soft glow around the island when a notification arrives."><Toggle label="Glow on the Dynamic Island" checked={config.islandNotificationFlash ?? true} onChange={(islandNotificationFlash)=>update({islandNotificationFlash})}/></Row>
+               <Row label="Glow notification bell" hint="When a notification arrives, the bell in the dock glows softly for a moment. Never during Do not disturb or full-screen apps."><Toggle label="Glow notification bell" checked={config.dockNotificationFlash ?? true} onChange={(dockNotificationFlash)=>update({dockNotificationFlash})}/></Row>
+               <Row label="Show message contents" hint="Off, the banner shows only the app and “New notification”."><Toggle label="Show message contents" checked={config.notificationContents} onChange={(notificationContents)=>update({notificationContents})}/></Row>
+@@ -366,7 +383,7 @@ export function App() {
+                 <dl className="card about-details">
+                   <div className="about-row"><dt>Version</dt><dd>{version} (64-bit)</dd></div>
+                   <div className="about-row"><dt>Developer</dt><dd>Yeasin Arafat Sadiq</dd></div>
+-                  <div className="about-row"><dt>Contact</dt><dd><a className="about-link" href="mailto:mail@sadiqtbh.com" onClick={(event)=>{event.preventDefault();invoke('open_contact',{kind:'email'}).catch(()=>setFailed(true));}}>mail@sadiqtbh.com</a></dd></div>
++                  <div className="about-row"><dt>Contact</dt><dd><a className="about-link" href="mailto:hello@docklume.click" onClick={(event)=>{event.preventDefault();invoke('open_contact',{kind:'email'}).catch(()=>setFailed(true));}}>hello@docklume.click</a></dd></div>
+                   <div className="about-row"><dt>Website</dt><dd><a className="about-link" href="https://www.docklume.click/" onClick={(event)=>{event.preventDefault();invoke('open_contact',{kind:'website'}).catch(()=>setFailed(true));}}>www.docklume.click</a></dd></div>
+                   <div className="about-row"><dt>Feedback</dt><dd><a className="about-link" href="mailto:hello@docklume.click" onClick={(event)=>{event.preventDefault();invoke('open_contact',{kind:'feedback'}).catch(()=>setFailed(true));}}>Send feedback / Report a problem</a></dd></div>
+                 </dl>
+@@ -388,6 +405,7 @@ export function App() {
+ 
+   return (
+     <DefaultsContext.Provider value={defaults}>
++    <SearchingContext.Provider value={query.trim() !== ""}>
+     <div className="window">
+       <aside className="sidebar" data-tauri-drag-region>
+         <div className="traffic">
+@@ -457,6 +475,7 @@ export function App() {
+         </div>
+       </main>
+     </div>
++    </SearchingContext.Provider>
+     </DefaultsContext.Provider>
+   );
+ }
+diff --git a/apps/settings/src/config.ts b/apps/settings/src/config.ts
+index 41c794a..0c8f986 100644
+--- a/apps/settings/src/config.ts
++++ b/apps/settings/src/config.ts
+@@ -133,6 +133,10 @@ export interface Config {
+   islandNotificationFlash: boolean;
+   /** The dock icon of an app with unread notifications pulses with a slow glow; on by default. */
+   dockNotificationFlash: boolean;
++  /** Windows' own pop-up banners are turned off while the island shows notifications; off by default. */
++  hideWindowsBanners?: boolean;
++  /** Dock animation speed in percent, 50–200; 100 is the macOS feel. */
++  animationSpeed?: number;
+ }
+ 
+ export const ICON_SIZE = { min: 24, max: 128 } as const;
+diff --git a/apps/settings/src/i18n/en.json b/apps/settings/src/i18n/en.json
+index b020225..241f3ff 100644
+--- a/apps/settings/src/i18n/en.json
++++ b/apps/settings/src/i18n/en.json
+@@ -8,11 +8,11 @@
+   "magnificationHint": "Icons grow as the pointer passes over them.",
+   "magnifiedSize": "Magnified size",
+   "autoHide": "Automatically hide and show the Dock",
+-  "autoHideHint": "Reappears when you touch the selected screen edge.",
++  "autoHideHint": "The dock slides away and comes back when you move the pointer to that screen edge.",
+   "genie": "App opening & closing animation",
+-  "genieHint": "On: windows fly out of their dock icon when an app opens from the dock or is restored, and are drawn back into it when minimized or closed (genie effect), and opening apps bounce. Off: Docklume adds no animation and Windows behaves as usual. Bottom dock only; Reduce motion turns it off.",
++  "genieHint": "Windows fly out of their dock icon when they open and fold back into it when minimized or closed; opening apps bounce. Works with the dock at the bottom. Off: Windows animates as usual.",
+   "showMinimized": "Show minimized windows",
+-  "showMinimizedHint": "Show window thumbnails in a separate section of the dock.",
++  "showMinimizedHint": "Minimized windows get their own small preview at the end of the dock. Off: they hide inside their app's icon.",
+   "menuBar": "Notifications",
+   "menuBarHint": "Time, battery, and access to the Windows quick settings and notifications.",
+   "menuBarAutoHide": "Automatically hide and show the menu bar",
+diff --git a/apps/settings/src/quicksetup.tsx b/apps/settings/src/quicksetup.tsx
+new file mode 100644
+index 0000000..36791d8
+--- /dev/null
++++ b/apps/settings/src/quicksetup.tsx
+@@ -0,0 +1,187 @@
++import { createContext, useContext, useState, type ReactNode } from "react";
++import type { Config } from "./config";
++
++/**
++ * One-click starting points for the Dock page. Each preset sets only the
++ * options it names; colours, the theme, pinned apps, the island and
++ * everything else stay as they are. The last change can be undone.
++ */
++type Patch = Pick<
++  Config,
++  | "iconSize"
++  | "dockPadding"
++  | "edgeGap"
++  | "magnification"
++  | "magnifiedSize"
++  | "autoHide"
++  | "genie"
++  | "bounceOnOpen"
++  | "reducedMotion"
++  | "showIndicators"
++  | "showRecents"
++  | "fullBar"
++>;
++
++interface Preset {
++  id: string;
++  name: string;
++  description: string;
++  patch: Patch;
++}
++
++export const PRESETS: readonly Preset[] = [
++  {
++    id: "balanced",
++    name: "Balanced",
++    description: "The recommended look: medium icons that grow under the pointer.",
++    patch: {
++      iconSize: 48, dockPadding: 9, edgeGap: 0, magnification: true, magnifiedSize: 77,
++      autoHide: false, genie: true, bounceOnOpen: true, reducedMotion: false,
++      showIndicators: true, showRecents: true, fullBar: true,
++    },
++  },
++  {
++    id: "compact",
++    name: "Compact",
++    description: "Smaller icons and a slim dock, so more of the screen is free.",
++    patch: {
++      iconSize: 36, dockPadding: 5, edgeGap: 0, magnification: true, magnifiedSize: 58,
++      autoHide: false, genie: true, bounceOnOpen: true, reducedMotion: false,
++      showIndicators: true, showRecents: false, fullBar: true,
++    },
++  },
++  {
++    id: "minimal",
++    name: "Minimal",
++    description: "Hides until you touch the screen edge. No animations or extras.",
++    patch: {
++      iconSize: 44, dockPadding: 8, edgeGap: 6, magnification: false, magnifiedSize: 44,
++      autoHide: true, genie: false, bounceOnOpen: false, reducedMotion: false,
++      showIndicators: true, showRecents: false, fullBar: false,
++    },
++  },
++  {
++    id: "large",
++    name: "Large & clear",
++    description: "Big icons that stay still. Easier to see and to click.",
++    patch: {
++      iconSize: 64, dockPadding: 12, edgeGap: 0, magnification: false, magnifiedSize: 64,
++      autoHide: false, genie: false, bounceOnOpen: false, reducedMotion: true,
++      showIndicators: true, showRecents: true, fullBar: true,
++    },
++  },
++];
++
++const KEYS = Object.keys(PRESETS[0].patch) as (keyof Patch)[];
++
++/** The preset the current settings match exactly, if any. */
++export function matchingPreset(config: Config): Preset | undefined {
++  return PRESETS.find((preset) => KEYS.every((key) => config[key] === preset.patch[key]));
++}
++
++function snapshot(config: Config): Patch {
++  return Object.fromEntries(KEYS.map((key) => [key, config[key]])) as Patch;
++}
++
++interface QuickSetupProps {
++  config: Config;
++  update: (patch: Partial<Config>) => void;
++}
++
++export function QuickSetup({ config, update }: QuickSetupProps) {
++  const [undo, setUndo] = useState<{ name: string; before: Patch } | null>(null);
++  const current = matchingPreset(config);
++  const apply = (preset: Preset) => {
++    if (current?.id === preset.id) return;
++    setUndo({ name: preset.name, before: snapshot(config) });
++    update(preset.patch);
++  };
++  return (
++    <section className="card-group quick-setup" aria-label="Quick setup">
++      <h2 className="card-title">Quick setup</h2>
++      <div className="card">
++        <p className="card-note">Pick a starting point, then fine-tune anything below. Your apps, theme and colours stay the same.</p>
++        <div className="preset-gallery quick-setup-gallery" role="group" aria-label="Dock presets">
++          {PRESETS.map((preset) => (
++            <button
++              key={preset.id}
++              type="button"
++              className="preset-option"
++              aria-pressed={current?.id === preset.id}
++              onClick={() => apply(preset)}
++            >
++              <MiniDock patch={preset.patch} />
++              <strong>{preset.name}</strong>
++              <small>{preset.description}</small>
++            </button>
++          ))}
++        </div>
++        {undo ? (
++          <p className="card-note quick-setup-status" role="status">
++            Applied “{undo.name}”.{" "}
++            <button
++              type="button"
++              className="link-button"
++              onClick={() => {
++                update(undo.before);
++                setUndo(null);
++              }}
++            >
++              Undo
++            </button>
++          </p>
++        ) : null}
++      </div>
++    </section>
++  );
++}
++
++/** A tiny drawing of the dock the preset gives: icon size, padding, magnification. */
++function MiniDock({ patch }: { patch: Patch }) {
++  const icon = Math.round(patch.iconSize / 4);
++  const big = patch.magnification ? Math.round(patch.magnifiedSize / 4) : icon;
++  const pad = Math.max(2, Math.round(patch.dockPadding / 3));
++  const sizes = [icon, Math.round((icon + big) / 2), big, Math.round((icon + big) / 2), icon];
++  return (
++    <span className="mini-dock" aria-hidden="true" data-hidden={patch.autoHide} style={{ padding: `${pad}px ${pad + 2}px` }}>
++      {sizes.map((side, index) => (
++        <span key={index} className="mini-dock-icon" style={{ width: side, height: side }} />
++      ))}
++    </span>
++  );
++}
++
++/**
++ * True while the search box has text. Folded groups open then, so a matching
++ * option is never hidden inside a closed group.
++ */
++export const SearchingContext = createContext(false);
++
++interface MoreOptionsProps {
++  title: string;
++  summary: string;
++  children: ReactNode;
++}
++
++/** A group of rarely needed options, folded away until asked for. */
++export function MoreOptions({ title, summary, children }: MoreOptionsProps) {
++  const searching = useContext(SearchingContext);
++  const [open, setOpen] = useState(false);
++  const shown = open || searching;
++  return (
++    <section className="card-group more-options" aria-label={title}>
++      <button
++        type="button"
++        className="more-options-toggle"
++        aria-expanded={shown}
++        onClick={() => setOpen(!open)}
++        disabled={searching}
++      >
++        <span className="more-options-chevron" aria-hidden="true">›</span>
++        <span className="more-options-title">{title}</span>
++        <small>{summary}</small>
++      </button>
++      {shown ? <div className="card">{children}</div> : null}
++    </section>
++  );
++}
+diff --git a/apps/settings/src/styles.css b/apps/settings/src/styles.css
+index 7bee997..2022ee7 100644
+--- a/apps/settings/src/styles.css
++++ b/apps/settings/src/styles.css
+@@ -709,3 +709,39 @@ input[type="number"] { max-width:140px; padding:6px 8px; border:1px solid var(--
+ :root[data-theme="dark"] .light { border-color:rgba(0,0,0,.35); }
+ :root[data-theme="dark"] .about-version { color:rgba(235,235,245,.55); }
+ :root[data-theme="dark"] .search:focus-within { background:rgba(255,255,255,.1); }
++
++/* Quick setup: one-click starting points at the top of the Dock page. */
++.quick-setup .card-note { margin: 12px 16px 0; color: var(--text-dim); line-height: 1.45; }
++.quick-setup-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 12px 16px 16px; }
++@media (max-width: 900px) { .quick-setup-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
++.quick-setup-gallery .preset-option { background: transparent; color: var(--text); font: inherit; text-align: center; }
++.quick-setup-gallery .preset-option strong { font-size: 13px; }
++.quick-setup-gallery .preset-option small { font-size: 11px; }
++.quick-setup-status { margin: 0 16px 14px !important; }
++.mini-dock {
++  display: inline-flex; align-items: flex-end; gap: 3px; min-height: 30px;
++  border-radius: 7px; background: color-mix(in srgb, var(--text) 9%, transparent);
++  border: 1px solid var(--line);
++}
++.mini-dock[data-hidden="true"] { opacity: .55; border-style: dashed; }
++.mini-dock-icon { display: block; border-radius: 3px; background: linear-gradient(160deg, #5ab0ff, #0a6cf0); }
++.mini-dock-icon:nth-child(2) { background: linear-gradient(160deg, #ffb36b, #f0640a); }
++.mini-dock-icon:nth-child(3) { background: linear-gradient(160deg, #6be0c7, #238475); }
++.mini-dock-icon:nth-child(4) { background: linear-gradient(160deg, #ff8fb4, #e0306a); }
++.mini-dock-icon:nth-child(5) { background: linear-gradient(160deg, #c39bff, #7d3ff0); }
++.link-button { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
++.link-button:hover { text-decoration: underline; }
++
++/* Rarely needed options, folded away until asked for. */
++.more-options { margin-bottom: 16px; }
++.more-options-toggle {
++  display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 0 0 6px; padding: 6px 4px;
++  border: 0; background: none; color: var(--text-dim); font: inherit; text-align: left; cursor: pointer;
++}
++.more-options-toggle:disabled { cursor: default; }
++.more-options-toggle:hover:not(:disabled) .more-options-title { color: var(--text); }
++.more-options-title { font-size: 12px; font-weight: 600; }
++.more-options-toggle small { font-size: 11px; opacity: .8; }
++.more-options-chevron { display: inline-block; width: 10px; transition: transform .15s ease; }
++.more-options-toggle[aria-expanded="true"] .more-options-chevron { transform: rotate(90deg); }
++.more-options .card { margin-bottom: 0; }
+diff --git a/crates/docklume-config/src/lib.rs b/crates/docklume-config/src/lib.rs
+index 80932a7..25f95a7 100644
+--- a/crates/docklume-config/src/lib.rs
++++ b/crates/docklume-config/src/lib.rs
+@@ -149,6 +149,15 @@ pub struct Config {
+     /// A slow, soft glow pulses around the Dynamic Island while a
+     /// notification banner is up. On by default.
+     pub island_notification_flash: bool,
++    /// While Docklume shows notifications on the Dynamic Island, Windows' own
++    /// pop-up banners are turned off per app (they still go to the
++    /// notification center). Off by default; turning it off, quitting the
++    /// dock or uninstalling puts every app's banner setting back.
++    pub hide_windows_banners: bool,
++    /// Speed of the dock's animations (magnification, hiding, the window
++    /// genie), in percent: 100 is the macOS feel, 50 half as fast, 200
++    /// twice as fast.
++    pub animation_speed: u32,
+     /// The dock icon of an app with unseen notifications (and the tray's
+     /// bell) glows with a slow, soft pulse until they are seen. On by default.
+     pub dock_notification_flash: bool,
+@@ -514,6 +523,7 @@ impl Config {
+         self.ai_usage = false;
+         self.check_updates = false;
+         self.notification_seconds = self.notification_seconds.clamp(3, 15);
++        self.animation_speed = self.animation_speed.clamp(50, 200);
+         self.icon_size = self.icon_size.clamp(ICON_SIZE_RANGE.0, ICON_SIZE_RANGE.1);
+         self.magnified_size = self
+             .magnified_size
+@@ -611,6 +621,8 @@ impl Default for Config {
+             notification_focus: true,
+             notification_contents: true,
+             island_notification_flash: true,
++            hide_windows_banners: false,
++            animation_speed: 100,
+             dock_notification_flash: true,
+         }
+     }
+diff --git a/crates/docklume-imaging/src/lib.rs b/crates/docklume-imaging/src/lib.rs
+index a1900d1..16a503a 100644
+--- a/crates/docklume-imaging/src/lib.rs
++++ b/crates/docklume-imaging/src/lib.rs
+@@ -144,6 +144,63 @@ pub fn icon_from_bytes(bytes: &[u8], side: u32) -> Result<Bgra, ImageError> {
+     Ok(lanczos_square(best, side.clamp(1, MAX_SIDE)))
+ }
+ 
++/// Like [`icon_from_bytes`], for a custom dock icon: transparent space
++/// around the artwork is trimmed and the artwork is centred with a small,
++/// fixed margin, so every custom icon is drawn as big as the apps' own
++/// icons. macOS-style icons (ICNS, and PNGs made for macOS) leave about 10 %
++/// empty on every side, which made them look smaller than their neighbours.
++pub fn custom_icon_from_bytes(bytes: &[u8], side: u32) -> Result<Bgra, ImageError> {
++    let images = decode_all(bytes)?;
++    let best = pick_best(&images, side).ok_or(ImageError::Icns)?;
++    let fitted = fit_content(best, CUSTOM_ICON_MARGIN);
++    Ok(lanczos_square(&fitted, side.clamp(1, MAX_SIDE)))
++}
++
++/// Empty space kept around a custom icon's artwork, as a share of its side.
++pub const CUSTOM_ICON_MARGIN: f32 = 0.04;
++
++/// Crops `image` to its visible pixels and centres them on a square canvas
++/// whose side leaves `margin` (a share of the side) free on each edge. An
++/// image with nothing visible is returned as it is.
++#[must_use]
++pub fn fit_content(image: &Rgba, margin: f32) -> Rgba {
++    const VISIBLE: u8 = 8;
++    let (w, h) = (image.width as usize, image.height as usize);
++    if w == 0 || h == 0 || image.pixels.len() < w * h * 4 {
++        return image.clone();
++    }
++    let (mut left, mut top, mut right, mut bottom) = (w, h, 0usize, 0usize);
++    for y in 0..h {
++        for x in 0..w {
++            if image.pixels[(y * w + x) * 4 + 3] > VISIBLE {
++                left = left.min(x);
++                right = right.max(x + 1);
++                top = top.min(y);
++                bottom = bottom.max(y + 1);
++            }
++        }
++    }
++    if right <= left || bottom <= top {
++        return image.clone();
++    }
++    let (cw, ch) = (right - left, bottom - top);
++    let content = cw.max(ch);
++    let margin = margin.clamp(0.0, 0.3);
++    let side = ((content as f32 / (1.0 - 2.0 * margin)).round() as usize).max(content).min(MAX_SIDE as usize * 2);
++    let (ox, oy) = ((side - cw) / 2, (side - ch) / 2);
++    let mut pixels = vec![0u8; side * side * 4];
++    for y in 0..ch {
++        let from = ((top + y) * w + left) * 4;
++        let to = ((oy + y) * side + ox) * 4;
++        pixels[to..to + cw * 4].copy_from_slice(&image.pixels[from..from + cw * 4]);
++    }
++    Rgba {
++        width: side as u32,
++        height: side as u32,
++        pixels,
++    }
++}
++
+ /// Encodes a premultiplied BGRA bitmap as a PNG (for previews in Settings).
+ pub fn encode_png(image: &Bgra) -> Result<Vec<u8>, ImageError> {
+     let mut rgba = Vec::with_capacity(image.bgra.len());
+@@ -330,4 +387,30 @@ pub(crate) mod tests {
+         assert_eq!(base64(b"fo"), "Zm8=");
+         assert!(unbase64("@@@@").is_none());
+     }
++
++    #[test]
++    fn fit_content_should_trim_margins_and_centre() {
++        // A 100×100 image with a 60×40 opaque block at (30, 20).
++        let mut pixels = vec![0u8; 100 * 100 * 4];
++        for y in 20..60 {
++            for x in 30..90 {
++                pixels[(y * 100 + x) * 4..(y * 100 + x) * 4 + 4].copy_from_slice(&[255, 0, 0, 255]);
++            }
++        }
++        let image = Rgba { width: 100, height: 100, pixels };
++        let fitted = fit_content(&image, 0.04);
++        // 60 px of content with 4 % margins each side: 60 / 0.92 ≈ 65.
++        assert_eq!((fitted.width, fitted.height), (65, 65));
++        let alpha = |x: usize, y: usize| fitted.pixels[(y * 65 + x) * 4 + 3];
++        assert_eq!(alpha(0, 0), 0);
++        assert_eq!(alpha(32, 32), 255);
++        assert_eq!(alpha(2, 32), 255); // content starts 2 px in
++        assert_eq!(alpha(1, 32), 0);
++    }
++
++    #[test]
++    fn fit_content_should_leave_empty_images_alone() {
++        let image = Rgba { width: 4, height: 4, pixels: vec![0; 64] };
++        assert_eq!(fit_content(&image, 0.04).width, 4);
++    }
+ }
+diff --git a/crates/docklume-shell/src/custom_icons.rs b/crates/docklume-shell/src/custom_icons.rs
+index cd69cdb..f9151ec 100644
+--- a/crates/docklume-shell/src/custom_icons.rs
++++ b/crates/docklume-shell/src/custom_icons.rs
+@@ -9,7 +9,7 @@ use std::{
+     time::{SystemTime, UNIX_EPOCH},
+ };
+ 
+-use docklume_imaging::{Format, ImageError, icon_from_bytes, sniff};
++use docklume_imaging::{Format, ImageError, custom_icon_from_bytes, icon_from_bytes, sniff};
+ use thiserror::Error;
+ 
+ use crate::icons::IconImage;
+@@ -34,7 +34,7 @@ pub fn load(path: &Path, side: u32) -> Result<IconImage, CustomIconError> {
+     if bytes.len() > MAX_FILE_BYTES {
+         return Err(CustomIconError::TooLarge);
+     }
+-    let icon = icon_from_bytes(&bytes, side)?;
++    let icon = custom_icon_from_bytes(&bytes, side)?;
+     Ok(IconImage {
+         width: icon.width,
+         height: icon.height,
+diff --git a/crates/docklume-shell/src/files.rs b/crates/docklume-shell/src/files.rs
+index d4a0295..d2be18d 100644
+--- a/crates/docklume-shell/src/files.rs
++++ b/crates/docklume-shell/src/files.rs
+@@ -29,7 +29,14 @@ pub fn transfer(owner: HWND, files: &[String], folder: &str, copy: bool) {
+ /// `true` if both paths are on the same volume, where Explorer moves instead of copying.
+ #[must_use]
+ pub fn same_volume(a: &str, b: &str) -> bool {
+-    let root = |path: &str| path.get(..3).map(str::to_ascii_lowercase);
++    // Only drive-letter paths (`C:\…`): two network shares can start with the
++    // same three characters (`\\s`) and still be different servers, and a file
++    // dropped from another server must be copied, not moved.
++    let root = |path: &str| {
++        path.get(..3)
++            .filter(|root| root.as_bytes()[1] == b':' && root.as_bytes()[0].is_ascii_alphabetic())
++            .map(str::to_ascii_lowercase)
++    };
+     root(a).is_some() && root(a) == root(b)
+ }
+ 
+@@ -79,6 +86,12 @@ mod tests {
+         assert!(same_volume(r"c:\Users\x.txt", r"C:\Downloads"));
+     }
+ 
++    #[test]
++    fn same_volume_should_copy_between_network_shares() {
++        assert!(!same_volume(r"\\server1\share\x.txt", r"\\server2\share"));
++        assert!(!same_volume(r"D:\x.txt", r"C:\Downloads"));
++    }
++
+     #[test]
+     fn same_volume_should_detect_different_drives() {
+         assert!(!same_volume(r"D:\x.txt", r"C:\Downloads"));
+diff --git a/crates/docklume-shell/src/launcher.rs b/crates/docklume-shell/src/launcher.rs
+index c57d9e9..753758a 100644
+--- a/crates/docklume-shell/src/launcher.rs
++++ b/crates/docklume-shell/src/launcher.rs
+@@ -79,9 +79,60 @@ fn shell_execute(verb: PCWSTR, id: &str) -> Result<(), LaunchError> {
+     }
+ }
+ 
+-/// Opens `files` with the executable `app`.
++const APPS_FOLDER: &str = "shell:AppsFolder\\";
++
++/// `true` if files dropped on the dock icon `id` can be handed to that app:
++/// a program (`.exe`) or a Microsoft Store app (`shell:AppsFolder\…`).
++#[must_use]
++pub fn accepts_files(id: &str) -> bool {
++    let lower = id.to_ascii_lowercase();
++    lower.ends_with(".exe") || (id.starts_with(APPS_FOLDER) && id.len() > APPS_FOLDER.len())
++}
++
++/// Quotes one command-line argument the way the C runtime and
++/// `CommandLineToArgvW` read it back. A path ending in a backslash, such as
++/// a drive (`C:\`), would otherwise escape the closing quote and swallow the
++/// files after it.
++fn quote_argument(argument: &str) -> String {
++    let mut quoted = String::with_capacity(argument.len() + 2);
++    quoted.push('"');
++    let mut backslashes = 0usize;
++    for character in argument.chars() {
++        match character {
++            '\\' => backslashes += 1,
++            '"' => {
++                quoted.extend(std::iter::repeat_n('\\', backslashes * 2 + 1));
++                quoted.push('"');
++                backslashes = 0;
++            }
++            other => {
++                quoted.extend(std::iter::repeat_n('\\', backslashes));
++                quoted.push(other);
++                backslashes = 0;
++            }
++        }
++    }
++    quoted.extend(std::iter::repeat_n('\\', backslashes * 2));
++    quoted.push('"');
++    quoted
++}
++
++/// Opens `files` with the dock app `app`: a program path, or a Microsoft
++/// Store app (`shell:AppsFolder\<AppUserModelID>`), which cannot be started
++/// with file arguments and is activated for the files instead. Works whether
++/// or not the app is already open.
+ pub fn open_with(app: &str, files: &[String]) -> Result<(), LaunchError> {
+-    let arguments: Vec<String> = files.iter().map(|file| format!("\"{file}\"")).collect();
++    if files.is_empty() {
++        return open(app);
++    }
++    if let Some(aumid) = app.strip_prefix(APPS_FOLDER) {
++        allow_foreground();
++        return activate_for_files(aumid, files).map_err(|_| LaunchError {
++            id: app.to_owned(),
++            code: 0,
++        });
++    }
++    let arguments: Vec<String> = files.iter().map(|file| quote_argument(file)).collect();
+     allow_foreground();
+     // SAFETY: The strings live for the duration of the call.
+     let result = unsafe {
+@@ -105,6 +156,39 @@ pub fn open_with(app: &str, files: &[String]) -> Result<(), LaunchError> {
+     }
+ }
+ 
++/// Asks Windows to open `files` in the packaged app `aumid`, as Explorer's
++/// "Open with" does for Store apps.
++fn activate_for_files(aumid: &str, files: &[String]) -> windows::core::Result<()> {
++    use windows::Win32::{
++        System::Com::{CLSCTX_LOCAL_SERVER, CoCreateInstance},
++        UI::Shell::{
++            ApplicationActivationManager, IApplicationActivationManager, ILCreateFromPathW,
++            ILFree, SHCreateShellItemArrayFromIDLists,
++        },
++    };
++    // SAFETY: Each ID list is created from a live string and freed after the
++    // shell item array, which copies them, is built.
++    unsafe {
++        let lists: Vec<_> = files
++            .iter()
++            .map(|file| ILCreateFromPathW(&HSTRING::from(file.as_str())))
++            .filter(|list| !list.is_null())
++            .collect();
++        if lists.is_empty() {
++            return Err(windows::core::Error::from_hresult(windows::Win32::Foundation::E_INVALIDARG));
++        }
++        let constant: Vec<_> = lists.iter().map(|&list| list.cast_const()).collect();
++        let items = SHCreateShellItemArrayFromIDLists(&constant);
++        for list in lists {
++            ILFree(Some(list.cast_const()));
++        }
++        let manager: IApplicationActivationManager =
++            CoCreateInstance(&ApplicationActivationManager, None, CLSCTX_LOCAL_SERVER)?;
++        manager.ActivateForFile(&HSTRING::from(aumid), &items?, w!("open"))?;
++        Ok(())
++    }
++}
++
+ /// `true` if the window in front belongs to a program running as
+ /// administrator (Task Manager, an admin terminal, an installer), or to one
+ /// the dock cannot even inspect, which is never less privileged.
+@@ -790,3 +874,28 @@ mod flyout_tests {
+         assert_eq!((x, y), (860, 70 + HIDDEN_ICONS_GAP));
+     }
+ }
++
++#[cfg(test)]
++mod drop_tests {
++    use super::{accepts_files, quote_argument};
++
++    #[test]
++    fn quote_argument_should_keep_plain_paths() {
++        assert_eq!(quote_argument(r"C:\Users\me\a b.txt"), r#""C:\Users\me\a b.txt""#);
++    }
++
++    #[test]
++    fn quote_argument_should_double_a_trailing_backslash() {
++        assert_eq!(quote_argument(r"C:\"), r#""C:\\""#);
++        assert_eq!(quote_argument(r"D:\Photos\"), r#""D:\Photos\\""#);
++    }
++
++    #[test]
++    fn accepts_files_should_take_programs_and_store_apps() {
++        assert!(accepts_files(r"c:\program files\app\app.exe"));
++        assert!(accepts_files(r"C:\Apps\Tool.EXE"));
++        assert!(accepts_files(r"shell:AppsFolder\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"));
++        assert!(!accepts_files(r"shell:AppsFolder\"));
++        assert!(!accepts_files("docklume:start"));
++    }
++}
+diff --git a/packaging/msix/AppxManifest.xml b/packaging/msix/AppxManifest.xml
+index 2dd085e..39092ad 100644
+--- a/packaging/msix/AppxManifest.xml
++++ b/packaging/msix/AppxManifest.xml
+@@ -7,7 +7,7 @@
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 uap7 desktop rescap">
+  <!-- Identity as reserved in Partner Center for this app. -->
+- <Identity Name="YeasinArafatSadiq.DockLume" Publisher="CN=42683705-77A3-4926-B643-880FAE119BE9" Version="0.2.8.0" ProcessorArchitecture="x64"/>
++ <Identity Name="YeasinArafatSadiq.DockLume" Publisher="CN=42683705-77A3-4926-B643-880FAE119BE9" Version="0.2.9.0" ProcessorArchitecture="x64"/>
+  <Properties>
+   <DisplayName>DockLume</DisplayName>
+   <PublisherDisplayName>Yeasin Arafat Sadiq</PublisherDisplayName>
+diff --git a/scripts/build-msix.ps1 b/scripts/build-msix.ps1
+index d357a31..39b1b6f 100644
+--- a/scripts/build-msix.ps1
++++ b/scripts/build-msix.ps1
+@@ -51,13 +51,13 @@ $text=[IO.File]::ReadAllText($config)
+ [IO.File]::WriteAllText($config,[regex]::Replace($text,'(?s)<packaging>.*?</packaging>',''))
+ & (Tool 'makepri.exe') new /pr $priRoot /cf $config /mn (Join-Path $stage 'AppxManifest.xml') /of (Join-Path $stage 'resources.pri') /o
+ if($LASTEXITCODE){throw 'makepri new failed'}
+-$msix=Join-Path $OutputDirectory 'DockLume_0.2.8.0_x64.msix'
++$msix=Join-Path $OutputDirectory 'DockLume_0.2.9.0_x64.msix'
+ & (Tool 'makeappx.exe') pack /d $stage /p $msix /o
+ if($LASTEXITCODE){throw 'MSIX packaging failed'}
+ # .msixupload: a zip holding the package, accepted by Partner Center like the .msix.
+-$upload=Join-Path $OutputDirectory 'DockLume_0.2.8.0_x64.msixupload'
++$upload=Join-Path $OutputDirectory 'DockLume_0.2.9.0_x64.msixupload'
+ Remove-Item -LiteralPath $upload -ErrorAction SilentlyContinue
+-$zip=Join-Path $OutputDirectory 'DockLume_0.2.8.0_x64.msixupload.zip'
++$zip=Join-Path $OutputDirectory 'DockLume_0.2.9.0_x64.msixupload.zip'
+ Remove-Item -LiteralPath $zip -ErrorAction SilentlyContinue
+ Compress-Archive -LiteralPath $msix -DestinationPath $zip -CompressionLevel Optimal
+ Move-Item -LiteralPath $zip -Destination $upload
+diff --git a/scripts/dev-build-and-run.cmd b/scripts/dev-build-and-run.cmd
+new file mode 100644
+index 0000000..151aaa7
+--- /dev/null
++++ b/scripts/dev-build-and-run.cmd
+@@ -0,0 +1,3 @@
++@echo off
++title Docklume - build and run
++powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0dev-build-and-run.ps1" %*
+diff --git a/scripts/dev-build-and-run.ps1 b/scripts/dev-build-and-run.ps1
+new file mode 100644
+index 0000000..c0aafdb
+--- /dev/null
++++ b/scripts/dev-build-and-run.ps1
+@@ -0,0 +1,122 @@
++# Builds Docklume from this folder and installs the new build over the
++# installed one (keeping a backup), so changes can be tried right away. Everything it does is
++# shown in the window and saved to target\dev-build.log.
++#
++#   dev-build-and-run.cmd            build everything and run it
++#   dev-build-and-run.cmd -SkipIsland   skip the C++ island (faster)
++#   dev-restore-installed.cmd        put the installed Docklume files from before back
++param([switch]$SkipIsland, [switch]$Restore, [switch]$NoPause)
++
++$ErrorActionPreference = 'Stop'
++$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
++$target = Join-Path $root 'target'
++New-Item -ItemType Directory -Force $target | Out-Null
++$log = Join-Path $target 'dev-build.log'
++$status = Join-Path $target 'dev-build.status'
++Set-Content -LiteralPath $status -Value 'RUNNING'
++Start-Transcript -LiteralPath $log -Force | Out-Null
++$installDir = Join-Path $env:LOCALAPPDATA 'Programs\Docklume'
++$installed = Join-Path $installDir 'docklume.exe'
++# The installed files from before the first test build, put back by -Restore.
++$backup = Join-Path $installDir '_backup-before-dev-build'
++$built = Join-Path $target 'release\docklume.exe'
++
++function Step([string]$text) { Write-Host ''; Write-Host "==> $text" -ForegroundColor Cyan }
++
++# Quits every running Docklume (dock, side dock, island, watchdog) and gives the
++# Windows taskbar back, the way the installer does.
++function Stop-Docklume {
++    foreach ($exe in @($built, $installed)) {
++        if (Test-Path -LiteralPath $exe) { & $exe --restore; break }
++    }
++    for ($i = 0; $i -lt 50 -and (Get-Process docklume -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 100 }
++    Get-Process docklume, docklume-island, docklume-settings -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
++    Start-Sleep -Milliseconds 300
++    foreach ($exe in @($built, $installed)) {
++        if (Test-Path -LiteralPath $exe) { & $exe --restore; break }
++    }
++}
++
++$ok = $false
++try {
++    if ($Restore) {
++        Step 'Putting your previous Docklume back'
++        if (-not (Test-Path -LiteralPath $backup)) { throw "No backup found in $backup" }
++        Stop-Docklume
++        Copy-Item -Path (Join-Path $backup '*') -Destination $installDir -Force
++        Start-Process -FilePath $installed -WorkingDirectory $installDir
++        $ok = $true
++        return
++    }
++
++    $env:RUSTUP_TOOLCHAIN = 'stable-x86_64-pc-windows-gnu'
++    Step "Docklume source: $root"
++    & cargo --version; & rustc --version
++
++    Step 'Settings window (front end)'
++    Push-Location (Join-Path $root 'apps\settings')
++    try {
++        if (!(Test-Path 'node_modules')) { & npm.cmd ci; if ($LASTEXITCODE) { throw 'npm ci failed' } }
++        & npm.cmd run build; if ($LASTEXITCODE) { throw 'Front-end build failed' }
++    } finally { Pop-Location }
++
++    Step 'Tests'
++    Push-Location $root
++    try {
++        & cargo test -q -p docklume-config -p docklume-core -p docklume-imaging -p docklume-shell
++        if ($LASTEXITCODE) { throw 'Tests failed' }
++
++        Step 'Dock and Settings (Rust, release)'
++        & cargo build --release -p docklume -p docklume-settings
++        if ($LASTEXITCODE) { throw 'Rust build failed' }
++    } finally { Pop-Location }
++
++    if (-not $SkipIsland) {
++        Step 'Dynamic Island (C++)'
++        $compiler = $env:DOCKLUME_CPP_COMPILER
++        if (-not $compiler -or -not (Test-Path -LiteralPath $compiler)) {
++            $candidates = @(
++                (Join-Path $env:USERPROFILE 'Documents\Codex\2026-11-16\store-title-docklume-lightweight-dock-for\work\island-toolchain\bin\clang++.exe')
++            )
++            $compiler = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
++        }
++        if (-not $compiler) { throw 'clang++ for the island was not found. Set DOCKLUME_CPP_COMPILER or run with -SkipIsland.' }
++        Write-Host "Compiler: $compiler"
++        & (Join-Path $PSScriptRoot 'build-island.ps1') -Compiler $compiler
++    }
++
++    foreach ($name in @('docklume.exe', 'docklume-settings.exe')) {
++        if (-not (Test-Path -LiteralPath (Join-Path $target "release\$name"))) { throw "$name was not built" }
++    }
++    Step 'Installing the new build over your Docklume (the old files are backed up)'
++    if (-not (Test-Path -LiteralPath $installDir)) { throw "Docklume is not installed in $installDir" }
++    $files = @('docklume.exe', 'docklume-settings.exe', 'docklume-island.exe')
++    if (-not (Test-Path -LiteralPath $backup)) {
++        New-Item -ItemType Directory -Force $backup | Out-Null
++        foreach ($name in $files + 'WebView2Loader.dll') {
++            $file = Join-Path $installDir $name
++            if (Test-Path -LiteralPath $file) { Copy-Item -LiteralPath $file -Destination $backup }
++        }
++        Write-Host "Backup of the installed files: $backup"
++    }
++    Stop-Docklume
++    foreach ($name in $files) {
++        $file = Join-Path $target "release\$name"
++        if (Test-Path -LiteralPath $file) { Copy-Item -LiteralPath $file -Destination $installDir -Force; Write-Host "updated $name" }
++    }
++    Start-Process -FilePath $installed -WorkingDirectory $installDir
++    Get-Item (Join-Path $installDir 'docklume*.exe') | Format-Table Name, Length, LastWriteTime -AutoSize
++    $ok = $true
++}
++catch {
++    Write-Host ''
++    Write-Host "FAILED: $_" -ForegroundColor Red
++}
++finally {
++    Set-Content -LiteralPath $status -Value ($(if ($ok) { 'OK' } else { 'FAILED' }) + ' ' + (Get-Date -Format s))
++    Stop-Transcript | Out-Null
++    Write-Host ''
++    if ($ok) { Write-Host 'Done. The new Docklume is running.' -ForegroundColor Green }
++    else { Write-Host 'The build stopped. The details are above and in target\dev-build.log.' -ForegroundColor Yellow }
++    if (-not $NoPause) { Read-Host 'Press Enter to close this window' | Out-Null }
++}
+diff --git a/scripts/dev-diagnose.cmd b/scripts/dev-diagnose.cmd
+new file mode 100644
+index 0000000..0687f07
+--- /dev/null
++++ b/scripts/dev-diagnose.cmd
+@@ -0,0 +1,2 @@
++@echo off
++powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Minimized -File "%~dp0dev-diagnose.ps1"
+diff --git a/scripts/dev-diagnose.ps1 b/scripts/dev-diagnose.ps1
+new file mode 100644
+index 0000000..4c9a4f7
+--- /dev/null
++++ b/scripts/dev-diagnose.ps1
+@@ -0,0 +1,24 @@
++# Writes what decides whether notifications pop up to target\dev-diagnose.txt.
++$out = Join-Path $PSScriptRoot '..\target\dev-diagnose.txt'
++$lines = @()
++try {
++    Add-Type -Namespace Native -Name Shell -MemberDefinition '[DllImport("shell32.dll")] public static extern int SHQueryUserNotificationState(out int state);'
++    $state = 0; [void][Native.Shell]::SHQueryUserNotificationState([ref]$state)
++    $lines += "QUNS state: $state  (1 not present, 2 busy, 3 D3D full screen, 4 presentation, 5 accepts notifications, 6 quiet time, 7 app)"
++} catch { $lines += "QUNS error: $_" }
++$base = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings'
++$lines += "Global toasts: " + ((Get-ItemProperty $base -ErrorAction SilentlyContinue | Select-Object NOC_GLOBAL_SETTING_TOASTS_ENABLED, NOC_GLOBAL_SETTING_ALLOW_TOASTS_ABOVE_LOCK | Out-String).Trim())
++$ps = Join-Path $base '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
++$lines += "PowerShell app: " + ((Get-ItemProperty $ps -ErrorAction SilentlyContinue | Select-Object Enabled, ShowBanner, ShowInActionCenter | Out-String).Trim())
++$lines += "Focus/DND (QuietHours): " + ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' -ErrorAction SilentlyContinue).NOC_GLOBAL_SETTING_SUPRESS_TOASTS_WHILE_DUPLICATING)
++Get-CimInstance Win32_Process -Filter "Name like 'docklume%'" | ForEach-Object {
++    $lines += "process $($_.Name) pid=$($_.ProcessId) parent=$($_.ParentProcessId) path=$($_.ExecutablePath)"
++}
++$cfg = Join-Path $env:APPDATA 'Docklume\config.json'
++if (Test-Path $cfg) {
++    $c = Get-Content $cfg -Raw | ConvertFrom-Json
++    $lines += "config: islandEnabled=$($c.islandEnabled) islandNotifications=$($c.islandNotifications) notificationFocus=$($c.notificationFocus) hideWindowsBanners=$($c.hideWindowsBanners) trayNotifications=$($c.systemTray.notifications)"
++}
++$ini = Join-Path $env:APPDATA 'Docklume\island.ini'
++if (Test-Path $ini) { $lines += "island.ini:"; $lines += (Get-Content $ini | Select-String 'Notif|DnD') }
++$lines | Set-Content -LiteralPath $out
+diff --git a/scripts/dev-restore-installed.cmd b/scripts/dev-restore-installed.cmd
+new file mode 100644
+index 0000000..70f0371
+--- /dev/null
++++ b/scripts/dev-restore-installed.cmd
+@@ -0,0 +1,3 @@
++@echo off
++title Docklume - back to the installed version
++powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0dev-build-and-run.ps1" -Restore %*
+diff --git a/scripts/dev-test-notification-later.cmd b/scripts/dev-test-notification-later.cmd
+new file mode 100644
+index 0000000..86fbd7f
+--- /dev/null
++++ b/scripts/dev-test-notification-later.cmd
+@@ -0,0 +1,3 @@
++@echo off
++title Docklume - test notification in 8 seconds
++powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Minimized -File "%~dp0dev-test-notification.ps1" -Delay 8 -Count 2
+diff --git a/scripts/dev-test-notification.cmd b/scripts/dev-test-notification.cmd
+new file mode 100644
+index 0000000..9151105
+--- /dev/null
++++ b/scripts/dev-test-notification.cmd
+@@ -0,0 +1,3 @@
++@echo off
++title Docklume - test notification
++powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0dev-test-notification.ps1" %*
+diff --git a/scripts/dev-test-notification.ps1 b/scripts/dev-test-notification.ps1
+new file mode 100644
+index 0000000..8c20959
+--- /dev/null
++++ b/scripts/dev-test-notification.ps1
+@@ -0,0 +1,25 @@
++# Sends ordinary Windows notifications (from Windows PowerShell), to try how
++# Docklume shows them: on the Dynamic Island, in the bell list, and whether
++# Windows' own pop-up also appears. Times go to target\dev-toast.log.
++param([int]$Count = 1, [int]$Delay = 0)
++$log = Join-Path $PSScriptRoot '..\target\dev-toast.log'
++try {
++    if ($Delay -gt 0) { Start-Sleep -Seconds $Delay }
++    $null = [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
++    $null = [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime]
++    $aumid = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
++    for ($i = 1; $i -le $Count; $i++) {
++        $time = Get-Date -Format 'HH:mm:ss.fff'
++        $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
++        $xml.LoadXml("<toast><visual><binding template='ToastGeneric'><text>Docklume test $i</text><text>Sent at $time</text></binding></visual></toast>")
++        $toast = New-Object Windows.UI.Notifications.ToastNotification $xml
++        [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($aumid).Show($toast)
++        Add-Content -LiteralPath $log -Value "sent $i at $time"
++        Write-Host "sent $i at $time"
++        if ($i -lt $Count) { Start-Sleep -Seconds 4 }
++    }
++} catch {
++    Add-Content -LiteralPath $log -Value "error: $_"
++    Write-Host "error: $_"
++}
++Start-Sleep -Seconds 2
+diff --git a/scripts/test-msix.ps1 b/scripts/test-msix.ps1
+index ac2f469..6234582 100644
+--- a/scripts/test-msix.ps1
++++ b/scripts/test-msix.ps1
+@@ -11,7 +11,7 @@
+  whole PC (LocalMachine\TrustedPeople), which needs an elevated shell: run
+  this script elevated, with the Install switch. Without administrator rights,
+  turn on Developer Mode and register the unpacked package instead:
+-   makeappx unpack /p DockLume_0.2.8.0_x64.msix /d loose ; del loose\AppxBlockMap.xml
++   makeappx unpack /p DockLume_0.2.9.0_x64.msix /d loose ; del loose\AppxBlockMap.xml
+    Add-AppxPackage -Register loose\AppxManifest.xml
+ #>
+ param([string]$Msix,[string]$SignTool,[switch]$Install,[switch]$Remove,[string]$Publisher='CN=42683705-77A3-4926-B643-880FAE119BE9')
