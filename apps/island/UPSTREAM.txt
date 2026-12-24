@@ -1,0 +1,1 @@
+Adapted from supplied Dynamic Island for Windows 1.4.0 source. Original copyright (c) 2026 devcode90, MIT. Docklume standalone host modifications by Yeasin Arafat Sadiq. See ../../third-party/windhawk-mods/LICENSE-Dynamic-Island.txt.
