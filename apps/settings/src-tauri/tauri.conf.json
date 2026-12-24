@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Docklume",
+  "identifier": "dev.sadiqtbh.docklume",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Docklume",
+        "width": 960,
+        "height": 660,
+        "minWidth": 360,
+        "minHeight": 360,
+        "resizable": true,
+        "maximizable": true,
+        "decorations": false,
+        "transparent": true,
+        "shadow": true,
+        "center": true,
+        "visible": false,
+        "windowEffects": {
+          "effects": [
+            "mica"
+          ]
+        }
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "icons/icon.ico"
+    ],
+    "publisher": "Yeasin Arafat Sadiq",
+    "copyright": "Copyright (C) 2026 Yeasin Arafat Sadiq <hello@docklume.click>. GPL-3.0.",
+    "homepage": "https://www.docklume.click"
+  },
+  "plugins": {}
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "Yeasin Arafat Sadiq",
+    "homepage": "https://www.docklume.click",
+    "shortDescription": "Lightweight Dock for Windows",
+    "copyright": "Copyright (C) 2026 Yeasin Arafat Sadiq <hello@docklume.click>. GPL-3.0.",
+    "category": "Utility",
+    "externalBin": [
+      "binaries/docklume"
+    ],
+    "windows": {
+      "nsis": {
+        "template": "installer/installer.nsi",
+        "installerHooks": "installer/hooks.nsh",
+        "installMode": "both",
+        "languages": [
+          "English",
+          "Spanish"
+        ],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico"
+      }
+    },
+    "createUpdaterArtifacts": false
+  }
+}

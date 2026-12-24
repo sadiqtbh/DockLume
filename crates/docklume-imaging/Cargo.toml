@@ -1,0 +1,13 @@
+[package]
+name = "docklume-imaging"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+png = "0.18"
+thiserror.workspace = true

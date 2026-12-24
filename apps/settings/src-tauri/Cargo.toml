@@ -1,0 +1,43 @@
+[package]
+name = "docklume-settings"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+docklume-config.workspace = true
+docklume-imaging.workspace = true
+docklume-shell.workspace = true
+serde.workspace = true
+tauri = { version = "2", features = [] }
+# A second launch (dock menu, Start menu) focuses the open window instead of
+# opening another one that would save the same settings file.
+tauri-plugin-single-instance = "2"
+# `generate_context!` emits serde_json values for plugin settings.
+serde_json = "1"
+
+[dependencies.windows]
+version = "0.62"
+features = [
+    "Foundation",
+    "UI_Notifications_Management",
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_WindowsProgramming",
+]
+
+[features]
+# Serve the bundled front end instead of the Vite dev server. On by default so
+# a plain `cargo build` yields a working app; `tauri dev` turns it off.
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
