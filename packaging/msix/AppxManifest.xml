@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+ xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+ xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+ xmlns:uap7="http://schemas.microsoft.com/appx/manifest/uap/windows10/7"
+ xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+ xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+ IgnorableNamespaces="uap uap3 uap7 desktop rescap">
+ <!-- Identity as reserved in Partner Center for this app. -->
+ <Identity Name="YeasinArafatSadiq.DockLume" Publisher="CN=42683705-77A3-4926-B643-880FAE119BE9" Version="1.1.7.0" ProcessorArchitecture="x64"/>
+ <Properties>
+  <DisplayName>DockLume</DisplayName>
+  <PublisherDisplayName>Yeasin Arafat Sadiq</PublisherDisplayName>
+  <Logo>Assets\StoreLogo.png</Logo>
+ </Properties>
+ <!-- Docklume is a Windows 11 app (the dock replaces the Windows 11 taskbar); it is built and tested on Windows 11 only. -->
+ <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0"/></Dependencies>
+ <Resources><Resource Language="en-us"/><Resource Language="es-es"/></Resources>
+ <Applications>
+  <!-- The Start menu entry opens Settings, which also starts the dock (docklume.exe) and, from the dock, the island (docklume-island.exe). All three are full-trust desktop processes of this package. -->
+  <Application Id="DockLume" Executable="docklume-settings.exe" EntryPoint="Windows.FullTrustApplication">
+   <uap:VisualElements DisplayName="DockLume" Description="Lightweight Dock for Windows" BackgroundColor="transparent"
+    Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
+    <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square71x71Logo="Assets\Square71x71Logo.png" Square310x310Logo="Assets\Square310x310Logo.png" ShortName="DockLume"/>
+    <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="transparent"/>
+   </uap:VisualElements>
+   <Extensions>
+    <!-- Start the dock when the user signs in. Off until the user turns it on in Docklume Settings (or in Windows Settings > Apps > Startup). -->
+    <desktop:Extension Category="windows.startupTask" Executable="docklume.exe" EntryPoint="Windows.FullTrustApplication">
+     <desktop:StartupTask TaskId="DocklumeStartup" Enabled="false" DisplayName="DockLume"/>
+    </desktop:Extension>
+   </Extensions>
+  </Application>
+ </Applications>
+ <Capabilities>
+  <rescap:Capability Name="runFullTrust"/>
+  <uap7:Capability Name="globalMediaControl"/>
+  <Capability Name="internetClient"/>
+  <uap3:Capability Name="userNotificationListener"/>
+ </Capabilities>
+</Package>

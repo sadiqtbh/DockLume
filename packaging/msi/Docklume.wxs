@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Windows Installer (.msi) package of Docklume, built by scripts/build-msi.ps1
+ with the WiX Toolset v4 (wix.exe). It installs the same files as the NSIS
+ setup (Docklume_<version>_x64-setup.exe) and mirrors its hooks:
+   - before install/upgrade/uninstall: quit the dock and give the taskbar back
+     (docklume.exe with its restore flag), wait up to 5 s, then force it;
+   - after install: start the dock as the signed-in user (not elevated);
+   - on uninstall (not upgrade): turn autostart off and drop the icon cache.
+ Settings (%APPDATA%\Docklume) is kept on uninstall.
+
+ Preprocessor variables (passed with -d by build-msi.ps1):
+   Version  product version, e.g. 1.2.0
+   BinDir   folder with docklume.exe, docklume-settings.exe,
+            docklume-island.exe and WebView2Loader.dll
+   RootDir  source root (LICENSE, THIRD-PARTY-NOTICES.txt, assets)
+
+ Keep UpgradeCode unchanged across versions: it is what lets a newer .msi
+ replace an older one.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="Docklume"
+    Manufacturer="Yeasin Arafat Sadiq"
+    Version="$(var.Version)"
+    UpgradeCode="35B7A1D2-3031-47F7-B454-63FB823B87AD"
+    Scope="perMachine"
+    Language="1033"
+    InstallerVersion="500"
+    Compressed="yes">
+
+    <SummaryInformation Description="Docklume $(var.Version) - Lightweight Dock for Windows" Manufacturer="Yeasin Arafat Sadiq" />
+
+    <MajorUpgrade
+      Schedule="afterInstallInitialize"
+      DowngradeErrorMessage="A newer version of Docklume is already installed." />
+
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- Add/Remove Programs entry. -->
+    <Icon Id="DocklumeIcon" SourceFile="$(var.RootDir)\assets\brand\docklume.ico" />
+    <Property Id="ARPPRODUCTICON" Value="DocklumeIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://www.docklume.click" />
+    <Property Id="ARPHELPLINK" Value="https://www.docklume.click" />
+    <Property Id="ARPCONTACT" Value="hello@docklume.click" />
+    <Property Id="ARPCOMMENTS" Value="Lightweight Dock for Windows" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize" />
+
+    <!-- LAUNCHDOCK=0 on the msiexec command line skips starting the dock. -->
+    <Property Id="LAUNCHDOCK" Value="1" Secure="yes" />
+
+    <!-- An existing install (this .msi, or the NSIS setup's per-machine copy) in the default folder. -->
+    <Property Id="DOCKLUME_EXE">
+      <DirectorySearch Id="DocklumeDirSearch" Path="[ProgramFiles64Folder]Docklume" Depth="0">
+        <FileSearch Id="DocklumeExeSearch" Name="docklume.exe" />
+      </DirectorySearch>
+    </Property>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Docklume" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="System64Folder" />
+
+    <ComponentGroup Id="DocklumeFiles" Directory="INSTALLFOLDER">
+      <!-- Settings: the Start menu entry; it also starts the dock. -->
+      <Component Id="SettingsExe">
+        <File Id="SettingsExe" Source="$(var.BinDir)\docklume-settings.exe" KeyPath="yes" />
+      </Component>
+      <!-- The dock; Settings finds it next to itself. -->
+      <Component Id="DockExe">
+        <File Id="DockExe" Source="$(var.BinDir)\docklume.exe" KeyPath="yes" />
+      </Component>
+      <!-- The island renderer; the dock starts it from its own folder. -->
+      <Component Id="IslandExe">
+        <File Id="IslandExe" Source="$(var.BinDir)\docklume-island.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="WebView2Loader">
+        <File Id="WebView2Loader" Source="$(var.BinDir)\WebView2Loader.dll" KeyPath="yes" />
+      </Component>
+      <!-- The About section opens these two from the install folder. -->
+      <Component Id="LicenseTxt">
+        <File Id="LicenseTxt" Source="$(var.RootDir)\LICENSE" Name="LICENSE.txt" KeyPath="yes" />
+      </Component>
+      <Component Id="NoticesTxt">
+        <File Id="NoticesTxt" Source="$(var.RootDir)\THIRD-PARTY-NOTICES.txt" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- Start menu entry, with the same AppUserModelID as the NSIS setup's.
+         Its own component with a registry key path, as Windows Installer
+         wants for non-advertised shortcuts (ICE43/ICE57). -->
+    <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
+      <Shortcut Id="StartMenuShortcut" Name="Docklume" Description="Lightweight Dock for Windows"
+                Target="[INSTALLFOLDER]docklume-settings.exe" WorkingDirectory="INSTALLFOLDER">
+        <ShortcutProperty Key="System.AppUserModel.ID" Value="dev.sadiqtbh.docklume" />
+      </Shortcut>
+      <RegistryValue Root="HKCU" Key="Software\Yeasin Arafat Sadiq\Docklume" Name="StartMenuShortcut"
+                     Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Feature Id="Main" Title="Docklume" Level="1">
+      <ComponentGroupRef Id="DocklumeFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <!--
+      Custom actions. All are immediate and impersonated: they run as the
+      signed-in user (not elevated), like the NSIS hooks' RunAsUser, so they
+      reach that user's dock, logon task and %LOCALAPPDATA%.
+    -->
+
+    <!-- Quit the dock and give the taskbar back so its files can be replaced;
+         wait up to 5 s, then force it and restore once more (as hooks.nsh).
+         Short PowerShell aliases: the CustomAction Target column holds at
+         most 255 characters (ICE03). -->
+    <CustomAction Id="StopDock" Directory="System64Folder" Execute="immediate" Return="ignore"
+      ExeCommand="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoP -NonI -W Hidden -C &quot;$d='[INSTALLFOLDER]docklume.exe';saps $d '--restore' -Wait;Wait-Process -N docklume -T 5 -EA 0;gps docklume -EA 0|spps -F -EA 0;sleep -m 300;saps $d '--restore' -Wait&quot;" />
+
+    <!-- Uninstall only (not an upgrade): remove the logon task, the icon cache
+         and the autostart flag. Settings in %APPDATA%\Docklume stay. -->
+    <CustomAction Id="CleanUpUser" Directory="System64Folder" Execute="immediate" Return="ignore"
+      ExeCommand="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoP -NonI -W Hidden -C &quot;saps '[INSTALLFOLDER]docklume.exe' '--autostart','off' -Wait;ri (Join-Path $env:LOCALAPPDATA Docklume) -R -Fo -EA 0;ri HKCU:\Software\Docklume -R -Fo -EA 0&quot;" />
+
+    <!-- Start the dock once installed. It turns on its own start at sign-in
+         the first time it runs, unless the user turned that off in Settings. -->
+    <CustomAction Id="LaunchDock" FileRef="DockExe" ExeCommand="" Execute="immediate" Return="asyncNoWait" />
+
+    <InstallExecuteSequence>
+      <Custom Action="StopDock" Before="InstallValidate" Condition="Installed OR DOCKLUME_EXE" />
+      <Custom Action="CleanUpUser" After="StopDock" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="LaunchDock" After="InstallFinalize" Condition="NOT REMOVE~=&quot;ALL&quot; AND LAUNCHDOCK=&quot;1&quot; AND UILevel&gt;2" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>
