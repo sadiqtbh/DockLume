@@ -2,7 +2,7 @@
 
 <img src="assets/branding/app-icon.png" width="112" height="112" alt="Docklume app icon">
 
-# Docklume
+# [Open Source] Docklume
 
 **Your desktop, beautifully docked.**
 
