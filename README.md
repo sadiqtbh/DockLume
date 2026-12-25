@@ -2,7 +2,17 @@
 
 <img src="assets/branding/app-icon.png" width="112" height="112" alt="Docklume app icon">
 
-# [Open Source] Docklume
+# Docklume
+
+> [!IMPORTANT]
+> **🌟 100% Open Source & Free** — the full source code is public in this repo under the [GPL-3.0 license](LICENSE). If it helps you, [⭐ star this repo](https://github.com/sadiqtbh/DockLume/stargazers) — it really helps other people find it.
+
+<div align="center">
+
+[![GitHub stars](https://img.shields.io/github/stars/sadiqtbh/DockLume?style=for-the-badge&logo=github)](https://github.com/sadiqtbh/DockLume/stargazers)
+
+</div>
+
 
 **Your desktop, beautifully docked.**
 
