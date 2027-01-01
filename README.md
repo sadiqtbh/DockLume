@@ -22,7 +22,7 @@ A smooth, magnifying dock with a Dynamic Island, a Side Dock and built-in tray p
 ![Platform](https://img.shields.io/badge/Windows%2011-x64-0f1b3d?style=flat-square)
 ![Price](https://img.shields.io/badge/price-free-0f1b3d?style=flat-square)
 ![License](https://img.shields.io/badge/license-GPL--3.0-6b7280?style=flat-square)
-![winget](https://img.shields.io/badge/winget-9MXSLBM2XVFP-0078D4?style=flat-square&logo=windows&logoColor=white)
+![winget](https://img.shields.io/badge/winget-SadiqTbh.DockLume-0078D4?style=flat-square&logo=windows&logoColor=white)
 
 <a href="https://apps.microsoft.com/detail/9MXSLBM2XVFP">
   <picture>
@@ -35,8 +35,10 @@ A smooth, magnifying dock with a Dynamic Island, a Side Dock and built-in tray p
 Install with winget:
 
 ```powershell
-winget install 9MXSLBM2XVFP
+winget install SadiqTbh.DockLume
 ```
+
+Or install from the Microsoft Store source: `winget install --id 9MXSLBM2XVFP --source msstore`
 
 [**Website**](https://docklume.click/) · [**Microsoft Store**](https://apps.microsoft.com/detail/9MXSLBM2XVFP) · [**Features**](https://docklume.click/features/) · [**Press kit**](https://docklume.click/presskit/) · [**Contact**](mailto:hello@docklume.click)
 
